@@ -41,12 +41,19 @@ function summary() {
 }
 function pushRooms() { const list = summary(); listeners.forEach(w => send(w, { t: 'rooms', list })); }
 function broadcast(code, r) { const m = JSON.stringify({ t: 'state', code, s: r.s }); r.watchers.forEach(w => w.readyState === 1 && w.send(m)); }
-function unwatch(ws) { if (ws.room) { const r = rooms.get(ws.room); if (r) r.watchers.delete(ws); ws.room = null; } }
+function presence(code) {
+  const r = rooms.get(code); if (!r) return;
+  const uids = [...new Set([...r.watchers].map(w => w.uid).filter(Boolean))];
+  const m = JSON.stringify({ t: 'presence', code, uids });
+  r.watchers.forEach(w => w.readyState === 1 && w.send(m));
+}
+function unwatch(ws) { if (ws.room) { const code = ws.room; const r = rooms.get(code); if (r) r.watchers.delete(ws); ws.room = null; presence(code); } }
 function watch(ws, code) {
   unwatch(ws);
   const r = rooms.get(code);
   if (!r) { send(ws, { t: 'missing', code }); return; }
   ws.room = code; r.watchers.add(ws); send(ws, { t: 'state', code, s: r.s });
+  send(ws, { t: 'chathist', code, list: r.chat || [] }); presence(code);
 }
 
 wss.on('connection', ws => {
@@ -54,6 +61,7 @@ wss.on('connection', ws => {
   ws.on('pong', () => { ws.alive = true; });
   ws.on('message', buf => {
     let m; try { m = JSON.parse(buf); } catch (e) { return; }
+    if (m && typeof m.uid === 'string' && m.uid.length < 40) ws.uid = m.uid;
     const ack = o => send(ws, { t: 'ack', id: m.id, ...o });
     switch (m.t) {
       case 'rooms': listeners.add(ws); send(ws, { t: 'rooms', list: summary() }); break;
@@ -66,6 +74,15 @@ wss.on('connection', ws => {
       }
       case 'watch': watch(ws, String(m.code || '').toUpperCase()); break;
       case 'unwatch': unwatch(ws); break;
+      case 'chat': {
+        const r = rooms.get(ws.room); if (!r || ws.room !== m.code) return;
+        const now = Date.now(); if (ws.lastChat && now - ws.lastChat < 400) return; ws.lastChat = now;
+        const text = String(m.text || '').trim().slice(0, 200); if (!text) return;
+        const msg = { uid: ws.uid || null, name: String(m.name || 'Guest').slice(0, 16), text, ts: now };
+        r.chat = (r.chat || []).concat(msg).slice(-60);
+        const out = JSON.stringify({ t: 'chat', code: ws.room, m: msg });
+        r.watchers.forEach(w => w.readyState === 1 && w.send(out)); break;
+      }
       case 'commit': {
         const r = rooms.get(m.code);
         if (!r) return ack({ ok: false, err: 'This room no longer exists.' });
