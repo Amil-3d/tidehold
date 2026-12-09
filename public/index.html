@@ -184,7 +184,7 @@ function newBoard(lay){setGeo(lay);const n=T.length;let res=Array(n).fill('sea')
  if(lay=='classic'){res=classicBag();nums=[...BASEN]}
  else if(lay=='grand'){res=shuffle([...RES.flatMap(r=>Array(7).fill(r)),'dunes','dunes']);nums=[...BASEN,...BASEN];nums.splice(nums.lastIndexOf(12),1)}
  else if(lay=='explore'){const RW=LAYOUT.explore.rows,K=[2,2,2,3,4,3,2,2,2];const home=i=>T[i].col<K[T[i].row];
-  const hb=shuffle([...RES.flatMap(r=>Array(4).fill(r)),...shuffle([...RES]).slice(0,2)]);let k=0;T.forEach((t,i)=>{if(home(i)){res[i]=hb[k++];homeT.add(i)}});
+  const hb=shuffle(Object.entries({cedar:5,copper:4,honey:5,kelp:5,salt:3}).flatMap(([r,n])=>Array(n).fill(r)));let k=0;T.forEach((t,i)=>{if(home(i)){res[i]=hb[k++];homeT.add(i)}});
   res[T.findIndex(t=>t.row==4&&t.col==K[4])]='port';
   [[0,3],[5,8]].forEach(([r0,r1])=>{const ISL=r0?{5:[5.5,7.5,9.5,11.5],6:[5,6,7,8,9,10,11],7:[5.5,6.5,7.5,8.5,9.5,10.5],8:[6,8,10]}:{0:[6,8,10],1:[5.5,6.5,7.5,8.5,9.5,10.5],2:[5,6,7,8,9,10,11],3:[5.5,7.5,9.5,11.5]};const fp=T.map((t,i)=>i).filter(i=>(ISL[T[i].row]||[]).includes(T[i].xc));fp.forEach(i=>fog.add(i));
    const pool=['lair','lair','lair','lair','spice','spice','spice','spice','fish','fish','fish','fish','sea','sea','sea',...RES,...Array(Math.max(0,fp.length-20)).fill('sea')].slice(0,fp.length);shuffle(fp).forEach((i,j)=>res[i]=pool[j])});
