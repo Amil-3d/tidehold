@@ -187,7 +187,7 @@ function newBoard(lay){setGeo(lay);const n=T.length;let res=Array(n).fill('sea')
   const hb=shuffle([...RES.flatMap(r=>Array(4).fill(r)),...shuffle([...RES]).slice(0,2)]);let k=0;T.forEach((t,i)=>{if(home(i)){res[i]=hb[k++];homeT.add(i)}});
   res[T.findIndex(t=>t.row==4&&t.col==K[4])]='port';
   [[0,3],[5,8]].forEach(([r0,r1])=>{const ISL=r0?{5:[5.5,7.5,9.5,11.5],6:[5,6,7,8,9,10,11],7:[5.5,6.5,7.5,8.5,9.5,10.5],8:[6,8,10]}:{0:[6,8,10],1:[5.5,6.5,7.5,8.5,9.5,10.5],2:[5,6,7,8,9,10,11],3:[5.5,7.5,9.5,11.5]};const fp=T.map((t,i)=>i).filter(i=>(ISL[T[i].row]||[]).includes(T[i].xc));fp.forEach(i=>fog.add(i));
-   const pool=['lair','lair','lair','lair','spice','spice','spice','spice','fish','fish','fish','fish','sea','sea',...shuffle([...RES,...RES]).slice(0,fp.length-14)];shuffle(fp).forEach((i,j)=>res[i]=pool[j])});
+   const pool=['lair','lair','lair','lair','spice','spice','spice','spice','fish','fish','fish','fish','sea','sea','sea',...RES,...Array(Math.max(0,fp.length-20)).fill('sea')].slice(0,fp.length);shuffle(fp).forEach((i,j)=>res[i]=pool[j])});
   const cntN=res.filter(r=>NUMR.has(r)).length;nums=[];while(nums.length<cntN)nums.push(...shuffle([...BASEN]));nums.length=cntN}
  else{const b=classicBag();let k=0;T.forEach((t,i)=>{if(t.ring<=2)res[i]=b[k++]});
   const outer=T.map((t,i)=>i).filter(i=>T[i].ring==4).sort((a,b)=>Math.atan2(T[a].y,T[a].x)-Math.atan2(T[b].y,T[b].x));
