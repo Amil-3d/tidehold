@@ -148,7 +148,7 @@ const BN={path:'Road',ship:'Ship / Boat',hamlet:'Settlement',beacon:'City',guard
 const CARDS={warden:['Knight','Move the storm (robber) and steal a card. Counts toward Largest Army.'],relic:['Victory Point','1 hidden victory point.'],bounty:['Harvest','Take any 2 resources from the bank.'],pathfinder:['Road Building','Build 2 roads for free.'],tithe:['Monopoly','Name a resource. Every other player gives you all of theirs.']};
 const PCOL=['#e5484d','#f5a524','#2f7fe0','#7cb342','#9b6bd6','#ece4d4'];
 const AINAMES=['Marrow','Isolde','Pell','Brine','Wick','Sorrel'];
-const LAYOUT={classic:{R:2,max:4,name:'Classic island',sub:'Standard 19-tile board, 2 to 4 players'},grand:{R:3,max:6,name:'Grand Isles (5-6 players)',sub:'Bigger 37-tile board, up to 6 players'},sea:{R:4,max:4,name:'Sea Lanes (ships)',sub:'Build ships to reach outer islands, 2 to 4 players'},explore:{rows:[8,9,10,11,12,11,10,9,8],max:4,name:'Two Isles Expedition (explore + pirates)',sub:'Sail boats into the fog to find two island groups: crews, pirate lairs, spice, fishing and gold. 2 to 4 players, to 17 points'}};
+const LAYOUT={classic:{R:2,max:4,name:'Classic island',sub:'Standard 19-tile board, 2 to 4 players'},grand:{R:3,max:6,name:'Grand Isles (5-6 players)',sub:'Bigger 37-tile board, up to 6 players'},sea:{R:4,max:4,name:'Sea Lanes (ships)',sub:'Build ships to reach outer islands, 2 to 4 players'},explore:{rows:[9,10,11,12,13,12,11,10,9],max:4,name:'Two Isles Expedition (explore + pirates)',sub:'Sail boats into the fog to find two island groups: crews, pirate lairs, spice, fishing and gold. 2 to 4 players, to 17 points'}};
 const DEFOPTS={layout:'classic',fortune:false,raiders:false,friendly:false,target:10,timer:0};
 const SZ=56,R3=Math.sqrt(3);
 const $=id=>document.getElementById(id);
@@ -186,8 +186,8 @@ function newBoard(lay){setGeo(lay);const n=T.length;let res=Array(n).fill('sea')
  else if(lay=='explore'){const RW=LAYOUT.explore.rows,K=[2,2,2,3,4,3,2,2,2];const home=i=>T[i].col<K[T[i].row];
   const hb=shuffle([...RES.flatMap(r=>Array(4).fill(r)),...shuffle([...RES]).slice(0,2)]);let k=0;T.forEach((t,i)=>{if(home(i)){res[i]=hb[k++];homeT.add(i)}});
   res[T.findIndex(t=>t.row==4&&t.col==K[4])]='port';
-  [[0,3],[5,8]].forEach(([r0,r1])=>{const fp=T.map((t,i)=>i).filter(i=>{const r=T[i].row,m=r0?8-r:r,x=T[i].xc;return r>=r0&&r<=r1&&(m==3?[5.5,7.5,8.5,10.5].includes(x):x>=[6,5.5,5][m])});fp.forEach(i=>fog.add(i));
-   const pool=['lair','lair','lair','spice','spice','spice','fish','fish','fish','sea','sea',...shuffle([...RES,...RES]).slice(0,fp.length-11)];shuffle(fp).forEach((i,j)=>res[i]=pool[j])});
+  [[0,3],[5,8]].forEach(([r0,r1])=>{const ISL=r0?{5:[5.5,7.5,9.5,11.5],6:[5,6,7,8,9,10,11],7:[5.5,6.5,7.5,8.5,9.5,10.5],8:[6,8,10]}:{0:[6,7,8,9,10],1:[5.5,6.5,7.5,8.5,9.5,10.5],2:[5,6,7,8,9,10,11],3:[5.5,7.5,8.5,10.5,11.5]};const fp=T.map((t,i)=>i).filter(i=>(ISL[T[i].row]||[]).includes(T[i].xc));fp.forEach(i=>fog.add(i));
+   const pool=['lair','lair','lair','lair','spice','spice','spice','spice','fish','fish','fish','fish','sea','sea',...shuffle([...RES,...RES]).slice(0,fp.length-14)];shuffle(fp).forEach((i,j)=>res[i]=pool[j])});
   const cntN=res.filter(r=>NUMR.has(r)).length;nums=[];while(nums.length<cntN)nums.push(...shuffle([...BASEN]));nums.length=cntN}
  else{const b=classicBag();let k=0;T.forEach((t,i)=>{if(t.ring<=2)res[i]=b[k++]});
   const outer=T.map((t,i)=>i).filter(i=>T[i].ring==4).sort((a,b)=>Math.atan2(T[a].y,T[a].x)-Math.atan2(T[b].y,T[b].x));
