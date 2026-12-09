@@ -72,7 +72,7 @@ button.chip{min-height:40px;border:1px solid var(--line)}
 .rules{padding:clamp(24px,4vw,48px) max(5vw,16px);border-top:1px solid var(--line)}
 .rules h2{font-size:30px;margin-bottom:14px}
 .rules [hidden]{display:none!important}
-.mcost{position:absolute;top:12px;right:12px;z-index:2;width:222px;background:rgba(6,30,38,.88);color:#eef7f8;border-radius:14px;padding:6px 8px 8px;box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:13px}
+.mcost{position:absolute;top:12px;right:12px;z-index:2;width:240px;background:rgba(6,30,38,.88);color:#eef7f8;border-radius:14px;padding:6px 8px 8px;box-shadow:0 8px 24px rgba(0,0,0,.3);font-size:13px}
 .mcost .mhd{all:unset;cursor:pointer;display:flex;justify-content:space-between;width:100%;font:700 13px Fredoka,system-ui;letter-spacing:.02em;padding:4px 4px;border-radius:8px;box-sizing:border-box}
 .mcost .mhd:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
 .mcost.shut ul{display:none}.mcost.shut .mhd span{transform:rotate(-90deg)}
@@ -80,7 +80,7 @@ button.chip{min-height:40px;border:1px solid var(--line)}
 .mcost li{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:6px;padding:3px 6px 3px 3px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid transparent}
 .mcost li.ok{background:rgba(124,179,66,.22);border-color:rgba(160,220,110,.55)}
 .mcost .ic{width:24px;height:24px;border-radius:7px;background:#0c4756;display:grid;place-items:center}
-.mcost .nm{font-weight:600;line-height:1.1;font-size:12.5px;white-space:nowrap}.mcost .nm small{display:inline-grid;place-items:center;width:15px;height:15px;margin-left:5px;border-radius:50%;background:#7cb342;color:#0b2a12;font-size:10px;font-weight:900;vertical-align:1px}
+.mcost .nm{font-weight:600;line-height:1.1;font-size:12.5px;min-width:0}.mcost .nm small{display:inline-grid;place-items:center;width:15px;height:15px;margin-left:5px;border-radius:50%;background:#7cb342;color:#0b2a12;font-size:10px;font-weight:900;vertical-align:1px}
 .mcost .ch{display:flex;gap:3px}
 .mcost .rc{display:inline-flex;align-items:center;gap:1px;font-weight:800;font-variant-numeric:tabular-nums;font-size:12px}
 .mcost .rc i{width:20px;height:18px;border-radius:999px;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.3)}
@@ -730,7 +730,7 @@ function costList(lay,o,all){if(XPk(lay))return [['path','path','Road','Connects
  if(all||lay=='sea')B.push(['ship','ship','Ship','Sea Lanes: links along water edges',{cedar:1,kelp:1}]);if(all||o.raiders)B.push(['guard','guard','Watchtower','Raiders: +1 defense, up to 3',{copper:1,salt:1}]);return B}
 let mKey='';function miniCost(){const el=$('mcost');if(!el)return;const g=S&&S.layout?S:null,o=(g&&g.opts)||{},lay=g?g.layout:'classic';const me=g&&g.phase=='play'?viewer():null;
  const L=costList(lay,o,false),ok=L.map(e=>!!me&&afford(me,e[4]));const key=lay+'|'+!!o.raiders+'|'+ok.join('');if(key==mKey)return;mKey=key;
- $('mcostl').innerHTML=L.map(([ic,k,name,note,c],j)=>{const parts=Object.entries(c);return `<li class="${ok[j]?'ok':''}" title="${note}"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40" width="22" height="22">${CICO[ic]}</svg></span><span class="nm">${name}${ok[j]?'<small aria-hidden="true">✓</small><span class="sr">, you can afford it</span>':''}</span><span class="ch" aria-hidden="true">${parts.map(([r,n])=>`<span class="rc" title="${n} ${RN[r]}">${n>1?n:''}<i style="background:${RC[r]}"><svg viewBox="0 0 48 32" width="17" height="12"><use href="#m-${r}"/></svg></i></span>`).join('')}</span><span class="sr">costs ${parts.map(([r,n])=>n+' '+RN[r]).join(', ')}</span></li>`}).join('')}
+ $('mcostl').innerHTML=L.map(([ic,k,name,note,c],j)=>{const parts=Object.entries(c);return `<li class="${ok[j]?'ok':''}" title="${note}"><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40" width="22" height="22">${CICO[ic]}</svg></span><span class="nm">${name=='Development card'?'Dev card':name}${ok[j]?'<small aria-hidden="true">✓</small><span class="sr">, you can afford it</span>':''}</span><span class="ch" aria-hidden="true">${parts.map(([r,n])=>`<span class="rc" title="${n} ${RN[r]}">${n>1?n:''}<i style="background:${RC[r]}"><svg viewBox="0 0 48 32" width="17" height="12"><use href="#m-${r}"/></svg></i></span>`).join('')}</span><span class="sr">costs ${parts.map(([r,n])=>n+' '+RN[r]).join(', ')}</span></li>`}).join('')}
 document.addEventListener('click',e=>{const b=e.target.closest('#mcosth');if(!b)return;const m=$('mcost'),sh=!m.classList.contains('shut');m.classList.toggle('shut',sh);b.setAttribute('aria-expanded',String(!sh));try{localStorage.setItem('th-mcost',sh?'0':'1')}catch(_){}});
 try{if(localStorage.getItem('th-mcost')=='0'){$('mcost').classList.add('shut');$('mcosth').setAttribute('aria-expanded','false')}}catch(_){}
 let rKey='';function rulesUpd(){const g=S&&S.layout?S:null,o=(g&&g.opts)||{},lay=g?g.layout:'',xp=XPk(lay),n=g?g.players.length:0;
