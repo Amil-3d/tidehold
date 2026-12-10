@@ -72,23 +72,23 @@ button.chip{min-height:40px;border:1px solid var(--line)}
 .rules{padding:clamp(24px,4vw,48px) max(5vw,16px);border-top:1px solid var(--line)}
 .rules h2{font-size:30px;margin-bottom:14px}
 .rules [hidden]{display:none!important}
-.pop{position:absolute;z-index:5;width:max-content;max-width:300px;background:#0b2630;color:#eef7f8;border-radius:14px;padding:8px;box-shadow:0 12px 30px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.15);font-size:13px}
-.pop .ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 6px;font:700 14px Fredoka,system-ui}
-.pop .px{all:unset;cursor:pointer;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:18px;line-height:1;background:rgba(255,255,255,.1)}
+.pop{position:absolute;z-index:5;width:max-content;max-width:250px;background:#0b2630;color:#eef7f8;border-radius:12px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.15);font-size:13px}
+.pop .ph{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 4px;font:700 12.5px Fredoka,system-ui}.pop .pm2{font-weight:500;color:#9fc3ca;margin-left:4px}
+.pop .px{all:unset;cursor:pointer;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:15px;line-height:1;background:rgba(255,255,255,.1)}
 .pop .px:focus-visible,.pop .pb:focus-visible{outline:2px solid #ffd27a;outline-offset:2px}
 .pop .pm{margin:0 2px 6px;color:#b9d3d8;font-size:12px;max-width:280px}
-.pop .pi{position:relative;margin-top:5px}
-.pop .pb{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1fr auto;column-gap:10px;width:100%;min-width:220px;padding:7px 9px;border-radius:10px;background:rgba(124,179,66,.25);border:1px solid rgba(160,220,110,.6)}
+.pop .pi{position:relative;margin-top:4px}
+.pop .pb{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:1fr auto;column-gap:8px;width:100%;min-width:170px;padding:5px 7px;border-radius:9px;font-size:12px;background:rgba(124,179,66,.25);border:1px solid rgba(160,220,110,.6)}
 .pop .pb:hover{background:rgba(124,179,66,.4)}
 .pop .pb.gp{background:rgba(224,169,31,.2);border-color:rgba(245,197,66,.7)}.pop .pb.gp:hover{background:rgba(224,169,31,.35)}
 .pop .pb.no{cursor:not-allowed;background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.15);color:#a9c0c5}
-.pop .pb b{grid-column:1;font-weight:700}.pop .pb>span:not(.pc){grid-column:1;font-size:11.5px;color:#bcd6db}
+.pop .pb b{grid-column:1;font-weight:700}.pop .pb>span:not(.pc){grid-column:1;font-size:10.5px;color:#bcd6db}
 .pop .pc{grid-column:2;grid-row:1/span 2;display:flex;align-items:center;gap:2px}
 .pop .pc i{width:20px;height:18px;border-radius:999px;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px rgba(0,0,0,.3)}
 .pop .pc em{font-style:normal;font-weight:800;font-size:11px;margin-right:2px}.pop .pc em.gd{margin-left:4px;background:#f5c542;color:#13212a;border-radius:6px;padding:1px 5px}
 .pop .tip,.mcost .tip{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:6;background:#fbf4e2;color:#13212a;border-radius:8px;padding:6px 8px;font-size:12px;line-height:1.35;box-shadow:0 6px 16px rgba(0,0,0,.35)}
 .pop .pi:hover .tip,.pop .pi:focus-within .tip,.mcost li:hover .tip,.mcost li:focus-within .tip{display:block}
-.pop .pacts{display:flex;flex-wrap:wrap;gap:5px;max-width:290px}.pop .pacts .sm{font-size:12px}
+.pop .pacts{display:flex;flex-direction:column;gap:4px;max-width:210px}.pop .pacts .sm{font-size:11.5px;padding:4px 9px;min-height:0;text-align:left}.pop.pb-boat{padding:5px}.pop.pb-boat .ph{margin-bottom:3px}
 .pop .pacts .mut{color:#ffb4a8!important}
 #svg .hz{stroke:transparent;stroke-width:15;stroke-linecap:round;cursor:pointer}#svg .hz:hover,#svg .hz.on{stroke:rgba(255,255,255,.4)}
 #svg .hzv{fill:transparent;cursor:pointer}#svg .hzv:hover,#svg .hzv.on{fill:rgba(255,255,255,.4);stroke:#fff;stroke-width:1.5}
@@ -812,7 +812,7 @@ function popItems(){const pop=ui.pop,p=P(S),xp=XPk(S.layout),items=[];if(!pop)re
    else{const mine=S.boats.map((b,bi)=>[b,bi]).filter(([b])=>b.o==p.i);if(mine.length<BOATMAX)mk('Boat',COST.ship,s=>A.build(s,'ship',e),`Boat ${mine.length+1} of ${BOATMAX}`);
     else mine.forEach(([b,bi])=>mk(`Boat, replacing Boat ${boatNum(bi)}`,COST.ship,s=>A.build(s,'ship',e,bi),b.cargo.length?`Boat ${boatNum(bi)} and its ${b.cargo.map(c=>CN[c]).join(', ')} are lost${b.cargo.includes('spice')?' (spice goes back to its grove)':''}`:`Boat ${boatNum(bi)} is empty`))}}}
  return items}
-function boatActs(sb,bi,p){let acts='';const B=(act,label,en,extra='')=>`<button class="sm" data-act="${act}" data-i="${bi}" ${extra} ${en?'':'disabled'}>${label}</button>`;
+function boatActs(sb,bi,p,only){let acts='';const B=(act,label,en,extra='')=>only&&!en?'':`<button class="sm" data-act="${act}" data-i="${bi}" ${extra} ${en?'':'disabled'}>${label}</button>`;
     acts+=B('xhire',`Hire crew (${RN.kelp} + ${RN.salt})`,dockE(S,p.i,sb.e)&&bLoad(sb)+1<=bCap(p)&&afford(p,COST.crew));
     if(dockE(S,p.i,sb.e)&&!sb.cargo.includes('settler'))acts+=B('xsettler','Load settlers (takes 2 spaces)',fitsIn(sb.cargo,'settler',bCap(p))&&p.left.hamlet>0&&afford(p,COST.settler));
     if(S.storm>=0&&S.pirateBy!=p.i&&[E[sb.e].a,E[sb.e].b].some(v=>T[S.storm].v.includes(v)))acts+=B('xchase','Chase the pirate ship (roll a 6)',!sb.mv&&!sb.chase);
@@ -831,14 +831,14 @@ function renderPop(){const el=$('pop');if(!el)return;const pop=ui.pop;
  if(!ui.pop){el.hidden=true;el.innerHTML='';ui.popItems=[];return}
  const p=P(S);let h='',title='';
  if(pop.k=='b'){const b=S.boats[pop.i],left=Math.max(0,bMax(p,b)-(b.mv||0));title=`Boat ${boatNum(pop.i)}`;
-  h+=`<p class="pm">${b.cargo.length?b.cargo.map(c=>CN[c]).join(', '):'Empty'} · ${bLoad(b)}/${bCap(p)} full · ${(b.mv||0)>=99?'stopped by a discovery':left+' moves left'}${left>0&&(b.mv||0)<99?'. Click a highlighted edge to sail.':''}</p>`;
-  const acts=boatActs(b,pop.i,p)+`<button class="sm" data-act="xboost" data-i="${pop.i}" ${!b.boost&&(b.mv||0)<99&&p.hand.honey>0?'':'disabled'} title="Pay 1 Wheat for 2 more moves this turn">+2 moves (1 Wheat)</button>`;
-  h+=`<div class="pacts">${acts}</div>`;ui.popItems=[]}
+  title+=` <span class="pm2">${(b.mv||0)>=99?'stopped':left+' moves'}</span>`;
+  const acts=boatActs(b,pop.i,p,1)+(!b.boost&&(b.mv||0)<99&&p.hand.honey>0?`<button class="sm" data-act="xboost" data-i="${pop.i}" title="Pay 1 Wheat for 2 more moves this turn">+2 moves (1 Wheat)</button>`:'');
+  h+=acts?`<div class="pacts">${acts}</div>`:'';ui.popItems=[]}
  else{const items=popItems();ui.popItems=items;if(!items.length){ui.pop=null;el.hidden=true;return}title=pop.k=='v'?(S.vo[pop.i]==p.i?'Your '+(S.vk[pop.i]==2?(XPk(S.layout)?'harbor settlement':'city'):'settlement'):'Build here'):'Build here';
   h+=items.map((it,n)=>{const c=it.cost,ok=!c||afford(p,c),g=c&&!ok?goldPlan(p,c):{ok:false};
    return `<div class="pi"><button class="pb${ok?'':g.ok?' gp':' no'}" data-act="pgo" data-n="${n}" ${ok||g.ok?'':'aria-disabled="true"'}><b>${esc(it.label)}</b>${it.sub?`<span>${esc(it.sub)}</span>`:''}${c?`<span class="pc">${Object.entries(c).map(([r,k])=>`<i style="background:${RC[r]}" title="${k} ${RN[r]}"><svg viewBox="0 0 48 32" width="15" height="10"><use href="#m-${r}"/></svg></i>${k>1?`<em>${k}</em>`:''}`).join('')}${!ok&&g.ok?`<em class="gd">pay ${g.gold} gold</em>`:''}</span>`:''}</button>${c?`<span class="tip" role="tooltip">Costs ${costTxt(c)}. ${costNote(p,c)}</span>`:''}</div>`}).join('')}
- el.innerHTML=`<div class="ph"><b>${title}</b><button type="button" class="px" data-act="pclose" aria-label="Close">×</button></div>${h}`;el.hidden=false;
- const P0=popPos(),w=el.offsetWidth,hh=el.offsetHeight;let L=P0.x-w/2,Tp=P0.y-hh-18;if(pop.k=='b'){L=P0.x+34;Tp=P0.y-hh/2;if(L+w>P0.w-6)L=P0.x-34-w}else if(Tp<6)Tp=P0.y+18;L=Math.max(6,Math.min(P0.w-w-6,L));Tp=Math.max(6,Math.min(P0.h-hh-6,Tp));el.style.left=L+'px';el.style.top=Tp+'px'}
+ el.className='pop'+(pop.k=='b'?' pb-boat':'');el.innerHTML=`<div class="ph"><b>${title}</b><button type="button" class="px" data-act="pclose" aria-label="Close">×</button></div>${h}`;el.hidden=false;
+ const P0=popPos(),w=el.offsetWidth,hh=el.offsetHeight;let L=P0.x-w/2,Tp=P0.y-hh-18;if(pop.k=='b'){const sv=$('svg'),M=sv.getScreenCTM(),rb=sv.closest('.board').getBoundingClientRect(),ks=[...boatReach(S,pop.i).keys()];let dx=0,dy=0;ks.forEach(e=>{const m=emid(e),pt=sv.createSVGPoint();pt.x=m.x;pt.y=m.y;const q=pt.matrixTransform(M);dx+=q.x-rb.left-P0.x;dy+=q.y-rb.top-P0.y});const R0=Math.max(...ks.map(e=>{const m=emid(e),pt=sv.createSVGPoint();pt.x=m.x;pt.y=m.y;const q=pt.matrixTransform(M);return Math.hypot(q.x-rb.left-P0.x,q.y-rb.top-P0.y)}),30)+16;if(!ks.length){L=P0.x+30;Tp=P0.y-hh/2}else{const a=Math.atan2(-dy,-dx),cx=P0.x+Math.cos(a)*R0,cy=P0.y+Math.sin(a)*R0;L=cx-(Math.cos(a)<0?w:0);Tp=cy-(Math.sin(a)<0?hh:0);if(Math.abs(Math.cos(a))<.4)L=cx-w/2;if(Math.abs(Math.sin(a))<.4)Tp=cy-hh/2}}else if(Tp<6)Tp=P0.y+18;L=Math.max(6,Math.min(P0.w-w-6,L));Tp=Math.max(6,Math.min(P0.h-hh-6,Tp));el.style.left=L+'px';el.style.top=Tp+'px'}
 window.addEventListener('resize',()=>{if(ui.pop)renderPop()});
 /* ---------- side panel ---------- */
 const chip=(r,n)=>`<span class="chip"><i style="background:${RC[r]}"></i>${RN[r]}${n!=null?` <b>${n}</b>`:''}</span>`;
