@@ -201,9 +201,9 @@ button.chip{min-height:40px;border:1px solid var(--line)}
 .bwrap::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:6;border:2px solid color-mix(in srgb,var(--pc,transparent) 70%,transparent);box-shadow:inset 0 0 10px -6px var(--pc,transparent);transition:border-color .4s,box-shadow .4s}
 .bcol{height:100%;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y proximity;scrollbar-width:thin;background:#0b3540}
 .bcol .board{height:calc(100% - var(--peek,0px));min-height:360px;scroll-snap-align:start}
-.bcol.hashand{--peek:78px}
-.cardbar{position:relative;left:auto;transform:none;bottom:auto;max-width:none;width:100%;display:flex;gap:6px;align-items:flex-start;justify-content:center;flex-wrap:nowrap;padding:16px 24px 22px;min-height:250px;background:var(--chrome);scroll-snap-align:end;z-index:2}
-.cardbar .hand{align-items:flex-start;padding:0 10px 0 60px}
+.bcol.hashand{--peek:66px}
+.cardbar{position:relative;left:auto;transform:none;bottom:auto;max-width:none;width:100%;display:flex;gap:6px;align-items:flex-start;justify-content:center;flex-wrap:nowrap;padding:16px 24px 22px;min-height:214px;background:var(--chrome);scroll-snap-align:end;z-index:2}
+.cardbar .hand{zoom:.85;align-items:flex-start;padding:0 10px 0 60px}
 .cardbar .cd{width:136px;height:190px;border-radius:11px;border-width:2.5px;padding:7px;font:700 16px Alegreya Sans,sans-serif!important;transform-origin:50% 140%;box-shadow:-4px 6px 14px rgba(0,0,0,.4)}
 .cardbar .cd i{width:118px;height:112px;border-radius:8px;display:grid;place-items:center}
 .cardbar .cd i svg{width:104px;height:72px}
