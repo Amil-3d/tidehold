@@ -208,7 +208,7 @@ button.chip{min-height:40px;border:1px solid var(--line)}
 .cardbar .selbar{margin-bottom:10px;font-size:14.5px}
 .cardbar .coin{align-self:center;font-size:16px}
 .cardbar .none{padding:20px;font-size:15px}
-.bcol.down .peekhint{display:none}.cardbar .selbar{z-index:7;line-height:1.3;align-items:center}.peekhint{position:absolute;left:18px;top:-24px;font:700 12px Alegreya Sans,sans-serif;color:#cfe3ea;opacity:.75;pointer-events:none}
+.bcol.down .peekhint{display:none}.cardbar .selbar{z-index:7;line-height:1.3;align-items:center}.peekhint{position:absolute;right:18px;top:-24px;font:700 12px Alegreya Sans,sans-serif;color:#cfe3ea;opacity:.75;pointer-events:none}
 .logp{top:120px;right:auto;left:calc(100vw - 420px);padding:0;display:flex;flex-direction:column;max-height:60vh;overflow:hidden;width:min(400px,calc(100vw - 24px))}
 .logp .lph{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 12px;background:#13212a;color:#f3ead8;cursor:grab;user-select:none;touch-action:none;border-radius:7px 7px 0 0}
 .logp .lph:active{cursor:grabbing}.logp .lph h3{margin:0;font-size:16px;color:#f3ead8}.logp .lph small{color:#cfc5b0}
@@ -256,13 +256,54 @@ input{min-height:40px;border-radius:var(--r)}
 .screen.homes .homeg{grid-template-columns:1fr}
 .screen.homes .hcard{flex-direction:row;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3)}.screen.homes .hcard h3{width:100%}.screen.homes .hcard .grow{flex:1 1 100%;margin:0}
 .screen.homes .hrules{justify-content:flex-start}
-</style></head><body>
-<header class="top" id="topbar"><h1>Tidehold</h1><div class="tord" id="tord" aria-label="Turn order"></div><div class="tres" id="tres" aria-label="Your resources"></div><nav class="ttabs" aria-label="Panels"><button type="button" data-tab="cost" aria-pressed="false">Building costs</button><button type="button" data-tab="log" aria-pressed="false">Log</button><button type="button" data-tab="rules">Rules</button><button type="button" id="thm" title="Switch between dark and light">Light mode</button><button type="button" data-act="menu">Menu</button><button type="button" class="lvb" id="lvb" data-act="leave" hidden>Leave game</button></nav></header><div class="logp" id="logp" hidden role="region" aria-label="Game log"></div>
-<main class="app">
-<div class="bwrap" id="bwrap"><div class="bcol" id="bcol"><section class="board" aria-label="Game board"><svg id="svg" viewBox="-320 -290 640 580" role="img" aria-label="Island board"></svg><div class="fx" id="fx" aria-live="polite"></div><button type="button" class="dtray" id="dtray" hidden data-act="roll" aria-label="Roll the dice"><span class="dd" id="td1"></span><span class="dd" id="td2"></span><span class="dsum" id="tsum"></span><small id="tlab"></small></button><div class="vptip" id="vptip" hidden role="tooltip"></div><div class="btimer" id="btimer" hidden role="timer" aria-live="off"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="4"/><circle id="btring" cx="18" cy="18" r="15" fill="none" stroke="#f3ead8" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><div><small id="btwho"></small><b id="btsec">0:00</b></div></div><div class="pop" id="pop" hidden role="dialog" aria-label="Build options"></div><section class="trks" id="trks" aria-labelledby="trksh" hidden><button type="button" class="mhd" id="trksh" aria-expanded="true" aria-controls="trksl">Expedition tracks <span aria-hidden="true">▾</span></button><div id="trksl"></div></section><section class="mcost" id="mcost" aria-labelledby="mcosth"><button type="button" class="mhd" id="mcosth" aria-expanded="true" aria-controls="mcostl">Building costs <span aria-hidden="true">▾</span></button><ul id="mcostl"></ul></section>
-</section><div class="cardbar" id="cardbar" hidden></div></div></div>
 
-<div class="sidecol"><aside class="side" id="side"><div class="box"><p class="mut">Loading the islands…</p></div></aside><div class="chat" id="chat" hidden><div class="hd"><span>Room chat</span><span style="display:flex;gap:6px"><button type="button" id="chatsnd" aria-pressed="false" title="Turn the chat message sound on or off">Chat sound on</button><button type="button" id="chatmin" aria-expanded="true">Hide</button></span></div><div class="msgs" id="msgs"></div><div class="quick"></div><form id="chatf"><input id="chatin" maxlength="200" placeholder="Say something…" autocomplete="off" aria-label="Chat message"><button type="submit" class="pri">Send</button></form></div></div>
+.app{grid-template-columns:1fr!important}
+.turnp{position:absolute;top:var(--s2);right:calc(var(--railw) + var(--s2));z-index:4;width:330px;max-height:calc(100% - 140px);overflow:auto;display:flex;flex-direction:column;gap:var(--s2);transition:right .2s}
+.turnp:empty{display:none}
+.bwrap{--railw:64px;--tabw:380px}
+.bwrap.hasrail.tabopen .turnp{right:calc(var(--railw) + var(--tabw) + var(--s2))}
+.rail{position:absolute;top:0;right:0;bottom:0;width:var(--railw);z-index:7;background:var(--chrome);border-left:1px solid var(--chrome-line);display:flex;flex-direction:column;gap:2px;padding:var(--s2) var(--s1)}
+.rail[hidden]{display:none}.bwrap.hasrail .bcol{margin-right:var(--railw)}.bwrap.hasrail .turnp{right:calc(var(--railw) + var(--s2))}
+.rail button{min-height:58px;padding:var(--s1) 0;display:flex;flex-direction:column;align-items:center;gap:2px;background:transparent;border:0;color:var(--chrome-mut);font-size:11.5px;position:relative}
+.rail button .ri{font-size:20px;line-height:1}
+.rail button:hover:not(:disabled){color:var(--chrome-ink);background:var(--chrome-2);border:0}
+.rail button[aria-pressed=true]{color:#fff;background:var(--chrome-2);box-shadow:inset 3px 0 0 var(--acc)}
+.rail button.hl{color:#fff;box-shadow:inset 3px 0 0 #f2c14e;animation:hlp 1.2s ease-in-out infinite}
+@keyframes hlp{50%{background:rgba(242,193,78,.22)}}
+.rail .unr{position:absolute;top:4px;right:6px;min-width:18px;height:18px;border-radius:9px;background:var(--acc);color:#fff;font:700 11px/18px Alegreya Sans,sans-serif;font-style:normal;padding:0 4px}
+.tabp{position:absolute;top:0;bottom:0;right:var(--railw);width:var(--tabw);max-width:calc(100% - var(--railw));z-index:7;background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;box-shadow:var(--float)}
+.tabp[hidden]{display:none}
+.tabh{display:flex;align-items:center;justify-content:space-between;padding:var(--s2) var(--s3);border-bottom:1px solid var(--line);background:var(--card)}
+.tabh h3{font-size:18px}
+.tabb{flex:1;min-height:0;overflow:auto;padding:var(--s3);display:none;flex-direction:column;gap:var(--s3)}
+.tabb.on{display:flex}
+.tabb .sfoot{position:static;margin:0;padding:0;border:0;background:none}
+.tabc{padding:0}.tabc .chat{height:100%;border:0}.tabc .chat .msgs{max-height:none;flex:1}
+.bl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s2)}
+.bl li{display:grid;grid-template-columns:44px 1fr auto;gap:var(--s2) var(--s3);align-items:center;padding:var(--s2);border:1px solid var(--line);border-radius:var(--r-lg);background:var(--bg)}
+.bl li .ic{width:44px;height:44px;border-radius:var(--r);background:var(--chrome);display:grid;place-items:center}
+.bl li .nm b{display:block;font-size:var(--fs-l)}.bl li .nm span{font-size:var(--fs-s);color:var(--mut)}
+.bl li .cs{grid-column:2/4;display:flex;flex-wrap:wrap;gap:var(--s1)}
+.bl li .cs .rc{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-s);font-weight:700;padding:2px 6px 2px 2px;border-radius:var(--r);background:var(--card)}
+.bl li .cs .rc i{width:18px;height:18px;border-radius:3px;display:grid;place-items:center}
+.bl li .cs .rc.miss{color:var(--acc2);box-shadow:inset 0 0 0 1px var(--acc2)}
+.bl li .st{font-size:var(--fs-s);font-weight:700;color:var(--mut)}
+.bl li.ok{border-color:#4f9a58}.bl li.ok .st{color:#4f9a58}
+.bl li.gp .st{color:#c99a1c}
+.bl li[draggable=true]{cursor:grab}.bl li[draggable=true]:active{cursor:grabbing}
+.bl li.hl{box-shadow:0 0 0 2px #f2c14e;background:color-mix(in srgb,#f2c14e 10%,var(--bg))}
+.bl li.cur{box-shadow:0 0 0 2px var(--acc)}
+.bl li .go{grid-row:1;grid-column:3}
+.bwrap.dragging .board{outline:2px dashed #f2c14e;outline-offset:-8px}
+.awd{display:flex;flex-direction:column;gap:var(--s1)}.awd div{display:flex;justify-content:space-between;gap:var(--s2);padding:var(--s1) 0;border-top:1px solid var(--line)}.awd div:first-child{border-top:0}
+.awd .hold{font-weight:800}
+</style></head><body>
+<header class="top" id="topbar"><h1>Tidehold</h1><div class="tord" id="tord" aria-label="Turn order"></div><div class="tres" id="tres" aria-label="Your resources"></div><nav class="ttabs" aria-label="Panels"><button type="button" data-tab="log" aria-pressed="false">Log</button><button type="button" data-tab="rules">Rules</button><button type="button" id="thm" title="Switch between dark and light">Light mode</button><button type="button" data-act="menu">Menu</button><button type="button" class="lvb" id="lvb" data-act="leave" hidden>Leave game</button></nav></header><div class="logp" id="logp" hidden role="region" aria-label="Game log"></div>
+<main class="app">
+<div class="bwrap" id="bwrap"><div class="bcol" id="bcol"><section class="board" aria-label="Game board"><svg id="svg" viewBox="-320 -290 640 580" role="img" aria-label="Island board"></svg><div class="fx" id="fx" aria-live="polite"></div><button type="button" class="dtray" id="dtray" hidden data-act="roll" aria-label="Roll the dice"><span class="dd" id="td1"></span><span class="dd" id="td2"></span><span class="dsum" id="tsum"></span><small id="tlab"></small></button><div class="vptip" id="vptip" hidden role="tooltip"></div><div class="btimer" id="btimer" hidden role="timer" aria-live="off"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="4"/><circle id="btring" cx="18" cy="18" r="15" fill="none" stroke="#f3ead8" stroke-width="4" stroke-linecap="round" stroke-dasharray="94.25" stroke-dashoffset="0" transform="rotate(-90 18 18)"/></svg><div><small id="btwho"></small><b id="btsec">0:00</b></div></div><div class="pop" id="pop" hidden role="dialog" aria-label="Build options"></div><section class="trks" id="trks" aria-labelledby="trksh" hidden><button type="button" class="mhd" id="trksh" aria-expanded="true" aria-controls="trksl">Expedition tracks <span aria-hidden="true">▾</span></button><div id="trksl"></div></section><section class="mcost shut" hidden id="mcost" aria-labelledby="mcosth"><button type="button" class="mhd" id="mcosth" aria-expanded="true" aria-controls="mcostl">Building costs <span aria-hidden="true">▾</span></button><ul id="mcostl"></ul></section>
+</section><div class="cardbar" id="cardbar" hidden></div></div><div class="turnp" id="turnp"></div><nav class="rail" id="rail" aria-label="Game panels" hidden><button type="button" data-tabp="trade" aria-pressed="false"><span class="ri" aria-hidden="true">⇄</span>Trade</button><button type="button" data-tabp="build" aria-pressed="false"><span class="ri" aria-hidden="true">⌂</span>Build</button><button type="button" data-tabp="prog" aria-pressed="false"><span class="ri" aria-hidden="true">★</span>Progress</button><button type="button" data-tabp="chat" aria-pressed="false" id="railchat"><span class="ri" aria-hidden="true">✉</span>Chat<em class="unr" id="unr" hidden></em></button></nav><section class="tabp" id="tabp" hidden aria-labelledby="tabt"><div class="tabh"><h3 id="tabt">Trade</h3><button type="button" class="sm" data-tabp="close">Close</button></div><div class="tabb" id="tab-trade"></div><div class="tabb" id="tab-build"></div><div class="tabb" id="tab-prog"></div><div class="tabb tabc" id="tab-chat"><div class="chat" id="chat" hidden><div class="hd"><span>Room chat</span><span style="display:flex;gap:6px"><button type="button" id="chatsnd" aria-pressed="false" title="Turn the chat message sound on or off">Chat sound on</button><button type="button" id="chatmin" aria-expanded="true">Hide</button></span></div><div class="msgs" id="msgs"></div><div class="quick"></div><form id="chatf"><input id="chatin" maxlength="200" placeholder="Say something…" autocomplete="off" aria-label="Chat message"><button type="submit" class="pri">Send</button></form></div></div></section></div>
+
+
 </main>
 <section class="rules" id="rules" aria-modal="true" role="dialog" aria-labelledby="rhd"><button type="button" class="rclose" data-tab="close" aria-label="Close rules">Close</button>
 <h2 id="rhd">How to play</h2>
@@ -671,8 +712,8 @@ function connect(){
   if(m.t=='missing'&&m.code==CODE&&MODE=='online'&&!S){toast('No room with code '+m.code+'.');leave()}
   if(m.t=='rooms'){roomList=Array.isArray(m.list)?m.list:[];drawRooms()}
   if(m.code&&m.code==CODE&&MODE=='online'){if(m.t=='presence'){presentU=new Set(Array.isArray(m.uids)?m.uids:[]);if(S)render()}
-   if(m.t=='chathist'){chatLog=Array.isArray(m.list)?m.list:[];drawChat()}
-   if(m.t=='chat'&&m.m){chatLog.push(m.m);chatLog=chatLog.slice(-60);drawChat();if(m.m.uid!==myId&&!chatMuted)sfx('chat')}}};
+   if(m.t=='chathist'){chatLog=Array.isArray(m.list)?m.list:[];chatSeen=chatLog.length;drawChat()}
+   if(m.t=='chat'&&m.m){chatLog.push(m.m);if(chatLog.length>60){chatSeen=Math.max(0,chatSeen-(chatLog.length-60));chatLog=chatLog.slice(-60)}if(ui.tab=='chat')chatSeen=chatLog.length;drawChat();{const ue=$('unr'),un=chatLog.length-chatSeen;if(ue){ue.hidden=!un;ue.textContent=un>9?'9+':un}}if(m.m.uid!==myId&&!chatMuted)sfx('chat')}}};
  ws.onclose=()=>{const was=online;online=false;ws=null;if(was&&MODE=='online')toast('Connection lost. Reconnecting…');drawRooms();setTimeout(connect,1500)};
 }
 setInterval(()=>{if(MODE=='online')fetch('/healthz').catch(()=>{})},240000);
@@ -1011,13 +1052,48 @@ function topBar(){const to=$('tord'),tr=$('tres');if(!to)return;{const lb=$('lvb
  tr.innerHTML=me?RES.map(r=>`<span title="${RN[r]}"><i style="background:${RC[r]}"></i>${me.hand[r]}</span>`).join('')+(XPk(S.layout)?`<span title="Gold"><i style="background:#f5c542;border-radius:50%"></i>${me.gold||0}</span>`:''):''}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;const k=b.dataset.tab,r=$('rules'),m=$('mcost');rulesUpd();
  if(k=='log'){const lp=$('logp'),op=lp.hidden;lp.hidden=!op;b.setAttribute('aria-pressed',String(op));if(op)logPlace();return}
- if(k=='cost'){const sh=!m.classList.contains('shut');m.classList.toggle('shut',sh);const h=$('mcosth');if(h)h.setAttribute('aria-expanded',String(!sh));try{localStorage.setItem('th-mcost',sh?'0':'1')}catch(_){}b.setAttribute('aria-pressed',String(!sh));return}
+ if(k=='cost'){setTab('build');return;const sh=!m.classList.contains('shut');m.classList.toggle('shut',sh);const h=$('mcosth');if(h)h.setAttribute('aria-expanded',String(!sh));try{localStorage.setItem('th-mcost',sh?'0':'1')}catch(_){}b.setAttribute('aria-pressed',String(!sh));return}
  const open=r.classList.contains('open')&&r.classList.contains('t-'+k);r.classList.remove('open','t-rules','t-exp');document.querySelectorAll('.ttabs [data-tab=rules],.ttabs [data-tab=exp]').forEach(x=>x.setAttribute('aria-pressed','false'));
  if(k!='close'&&!open){r.classList.add('open','t-'+k);r.scrollTop=0;b.setAttribute('aria-pressed','true')}});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'){const r=$('rules');if(r&&r.classList.contains('open')){r.classList.remove('open');document.querySelectorAll('.ttabs [data-tab=rules],.ttabs [data-tab=exp]').forEach(x=>x.setAttribute('aria-pressed','false'))}}});
 document.getElementById('bcol').addEventListener('scroll',e=>{const c=e.target;c.classList.toggle('down',c.scrollTop>40)},{passive:true});
 function setTheme(t){document.documentElement.dataset.theme=t;const b=$('thm');if(b){b.textContent=t=='dark'?'Light mode':'Dark mode';b.removeAttribute('aria-pressed')}try{localStorage.setItem('th-theme',t)}catch(_){}}
 {let t='dark';try{t=localStorage.getItem('th-theme')||'dark'}catch(_){}setTheme(t);$('thm').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme=='dark'?'light':'dark'))}
+
+/* ---------- pop-out tabs ---------- */
+const TABN={trade:'Trade and bank',build:'Build',prog:'Progress',chat:'Chat'};let chatSeen=0;
+function setTab(k){ui.tab=ui.tab===k||k=='close'?null:k;if(ui.tab=='chat')chatSeen=chatLog.length;render();if(ui.tab=='chat'){const m=$('msgs');if(m)m.scrollTop=m.scrollHeight}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tabp]');if(b)setTab(b.dataset.tabp)});
+function selRes(){const sel=ui.sel||{};return RES.filter(r=>sel[r])}
+function buildTab(me){const p=P(S),o=S.opts||{},lay=S.layout,main=myTurn()&&canWrite&&!busy&&S.phase=='play'&&S.step=='main'&&me===p,hl=selRes();
+ const L=costList(lay,o,false).filter(e=>!(e[1]=='guard'&&!o.raiders));
+ const rows=L.map(([ic,k,name,note,c])=>{const ok=!!me&&afford(me,c),gp=!ok&&!!me&&XPk(lay)&&goldPlan(me,c).ok,drag=main&&(ok||gp)&&['path','hamlet','beacon','ship'].includes(k),uses=hl.some(r=>c[r]);
+  const parts=Object.entries(c).map(([r,n])=>`<span class="rc${me&&me.hand[r]<n?' miss':''}"><i style="background:${RC[r]}"><svg viewBox="0 0 48 32" width="16" height="11"><use href="#m-${r}"/></svg></i>${n} ${RN[r]}</span>`).join('');
+  const st=ok?'Ready':gp?`Pay ${goldPlan(me,c).gold} gold`:'Missing cards';
+  return `<li class="${ok?'ok':gp?'gp':''}${uses?' hl':''}${ui.mode==k?' cur':''}" data-bk="${k}"${drag?' draggable="true" title="Drag onto the board, or click Place"':''}><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40" width="34" height="34">${CICO[ic]}</svg></span><span class="nm"><b>${name}</b><span>${note}</span></span><span class="go">${main&&(ok||gp)?`<button type="button" class="sm${ui.mode==k?' pri':''}" data-act="mc" data-k="${k}">${['path','hamlet','beacon','ship'].includes(k)?(ui.mode==k?'Cancel':'Place'):'Buy'}</button>`:`<span class="st">${st}</span>`}</span><span class="cs">${parts}</span></li>`}).join('');
+ return `<p class="mut" style="margin:0">${main?'Drag something you can afford onto a glowing spot on the board, or click Place.':'You can build on your own turn after rolling.'}${hl.length?` Highlighted: uses ${hl.map(r=>RN[r]).join(', ')}.`:''}</p><ul class="bl">${rows}</ul>`}
+function progTab(me,hDev){const xp=XPk(S.layout);let h=hDev||'';
+ if(!xp){const L=S.players.map(q=>S.lens[q.i]||0),W=S.players.map(q=>q.wardens||0);
+  h+=`<div class="box"><h3>Longest Road <small>+2, needs 5</small></h3><div class="awd">${S.players.filter(q=>!q.out).map(q=>`<div class="${S.lr==q.i?'hold':''}"><span>${nameHTML(q)}${S.lr==q.i?' holds it':''}</span><span>${L[q.i]} road${L[q.i]==1?'':'s'}</span></div>`).join('')}</div></div>`;
+  h+=`<div class="box"><h3>Largest Army <small>+2, needs 3</small></h3><div class="awd">${S.players.filter(q=>!q.out).map(q=>`<div class="${S.lw==q.i?'hold':''}"><span>${nameHTML(q)}${S.lw==q.i?' holds it':''}</span><span>${W[q.i]} knight${W[q.i]==1?'':'s'}</span></div>`).join('')}</div></div>`}
+ else{const Ln=TRKLEN(S);h+=`<div class="box"><h3>Expedition tracks <small>a point every 2 steps</small></h3><div class="awd">${TRK.map(k=>`<div><span><b>${TRKN[k]}</b> (${Ln[k]} steps)</span><span>${S.lead&&S.lead[k]>=0&&S.players[S.lead[k]]?esc(S.players[S.lead[k]].name)+' leads':'no leader'}</span></div>`).join('')}</div></div>`}
+ h+=`<div class="box"><h3>Points <small>first to ${WIN(S)}</small></h3><div class="awd">${S.players.filter(q=>!q.out).map(q=>`<div><span>${nameHTML(q)}</span><b>${me===q?vp(S,q):vp(S,q,true)}</b></div>`).join('')}</div></div>`;return h}
+function panels(hTurn,hX,hDev,hTrade){const me=viewer(),tp=$('turnp'),rail=$('rail'),tb=$('tabp'),bw=$('bwrap');tp.innerHTML=hTurn;
+ const play=S.phase=='play'||S.phase=='setup'||S.phase=='over';rail.hidden=!play;bw.classList.toggle('hasrail',play);const chatOn=MODE=='online';$('railchat').hidden=!chatOn;if(ui.tab=='chat'&&!chatOn)ui.tab=null;
+ if(!me&&ui.tab&&ui.tab!='chat'&&ui.tab!='prog')ui.tab=null;
+ $('tab-trade').innerHTML=me?hTrade:'<p class="mut">You are watching this game.</p>';
+ const bs=$('tab-build').scrollTop;$('tab-build').innerHTML=me?buildTab(me)+hX:'<p class="mut">You are watching this game.</p>';$('tab-build').scrollTop=bs;
+ $('tab-prog').innerHTML=progTab(me,hDev);
+ ['trade','build','prog','chat'].forEach(k=>{$('tab-'+k).classList.toggle('on',ui.tab==k);const b=rail.querySelector(`[data-tabp=${k}]`);b.setAttribute('aria-pressed',String(ui.tab==k))});
+ rail.querySelector('[data-tabp=build]').classList.toggle('hl',selRes().length>0&&ui.tab!='build');
+ const un=Math.max(0,chatLog.length-chatSeen);if(ui.tab=='chat')chatSeen=chatLog.length;const ue=$('unr');ue.hidden=!un||ui.tab=='chat';ue.textContent=un>9?'9+':un;
+ tb.hidden=!ui.tab;$('tabt').textContent=TABN[ui.tab]||'';bw.classList.toggle('tabopen',!!ui.tab)}
+/* drag a buildable onto the board */
+{let dk=null;document.addEventListener('dragstart',e=>{const li=e.target.closest&&e.target.closest('.bl li[draggable=true]');if(!li)return;dk=li.dataset.bk;e.dataTransfer.setData('text/plain',dk);e.dataTransfer.effectAllowed='copy';ui.mode=dk;ui.pop=null;ui.boat=null;$('bwrap').classList.add('dragging');draw()});
+ document.addEventListener('dragend',()=>{if(!dk)return;$('bwrap').classList.remove('dragging');setTimeout(()=>{if(dk&&ui.mode==dk){ui.mode=null}dk=null;render()},0)});
+ const bd=document.querySelector('.board');bd.addEventListener('dragover',e=>{if(dk){e.preventDefault();e.dataTransfer.dropEffect='copy'}});
+ bd.addEventListener('drop',e=>{if(!dk)return;e.preventDefault();let best=null,bd2=46*46;document.querySelectorAll('#svg .hit,#svg .hite').forEach(h=>{const r=h.getBoundingClientRect(),dx=r.left+r.width/2-e.clientX,dy=r.top+r.height/2-e.clientY,d=dx*dx+dy*dy;if(d<bd2){bd2=d;best=h}});
+  const k=dk;dk=null;$('bwrap').classList.remove('dragging');if(best){ui.mode=k;best.dispatchEvent(new MouseEvent('click',{bubbles:true}))}else{ui.mode=null;toast('Drop it on a glowing spot.');render()}})}
 function logPlace(p){const lp=$('logp');if(!lp)return;try{p=p||JSON.parse(localStorage.getItem('th-logpos')||'null')}catch(_){}if(!p)return;const w=lp.offsetWidth||380,h=lp.offsetHeight||200;lp.style.left=Math.max(4,Math.min(innerWidth-w-4,p.x))+'px';lp.style.top=Math.max(4,Math.min(innerHeight-60,p.y))+'px'}
 {let d=null;document.addEventListener('pointerdown',e=>{const h=e.target.closest('#lph');if(!h||e.target.closest('button'))return;const lp=$('logp'),r=lp.getBoundingClientRect();d={dx:e.clientX-r.left,dy:e.clientY-r.top};h.setPointerCapture(e.pointerId);e.preventDefault()});
  document.addEventListener('pointermove',e=>{if(!d)return;logPlace({x:e.clientX-d.dx,y:e.clientY-d.dy})});
@@ -1030,7 +1106,7 @@ function cardBar(){const el=$('cardbar');if(!el)return;const me=S&&S.phase!='lob
  const fan=cs=>{const n=cs.length,st=n>1?Math.min(2.2,14/(n-1)):0,ov=-Math.min(104,62+Math.max(0,n-9)*4);return '<div class="hand">'+cs.map((c,k)=>{const a=(k-(n-1)/2)*st;return c.replace('<div class="cd',`<div style="--a:${a.toFixed(1)}deg;--y:${(a*a*.06).toFixed(1)}px;--ov:${k?ov.toFixed(0):0}px;z-index:${k}" class="cd`)}).join('')+'</div>'};
  if(ui.selFor!==me.i){ui.sel={};ui.selFor=me.i}const sel=ui.sel||(ui.sel={});RES.forEach(r=>{if((sel[r]||0)>me.hand[r])sel[r]=me.hand[r]});const res=[];RES.forEach(r=>{const n=me.hand[r];for(let k=0;k<n;k++){const on=k>=n-(sel[r]||0);res.push(`<div class="cd pick${on?' sel':''}" role="button" tabindex="0" aria-pressed="${on}" data-cr="${r}" data-ck="${k}" title="${RN[r]}: click to ${on?'put back':'pick'}"><i style="background:${RC[r]}"><svg viewBox="0 0 48 32" width="104" height="72"><use href="#m-${r}"/></svg></i>${RN[r]}${k==0&&n>1?`<b>${n}</b>`:''}</div>`)}});const ns=RES.reduce((a,r)=>a+(sel[r]||0),0);
  const devs={};[...me.cards,...me.fresh].forEach(c=>devs[c]=(devs[c]||0)+1);const dv=[];Object.entries(devs).forEach(([c,n])=>{for(let k=0;k<n;k++)dv.push(`<div class="cd dev" title="${CARDS[c][1]}"><i>★</i>${CARDS[c][0].split(' ')[0]}${k==0&&n>1?`<b>${n}</b>`:''}</div>`)});
- el.innerHTML=(ns?`<div class="selbar"><b>${ns} picked</b> <span>${RES.filter(r=>sel[r]).map(r=>sel[r]+' '+RN[r]).join(', ')}</span><button type="button" data-hsel="clear">Put back</button></div>`:'')+(res.length?fan(res):'<div class="none">No resource cards</div>')+(!XPk(S.layout)&&dv.length?fan(dv):'')+(XPk(S.layout)?`<div class="coin" title="Gold"><i></i>${me.gold||0} gold</div>`:'')+`<span class="peekhint" aria-hidden="true">Scroll down for your full hand</span>`}
+ el.innerHTML=(ns?`<div class="selbar"><b>${ns} picked</b> <span>${RES.filter(r=>sel[r]).map(r=>sel[r]+' '+RN[r]).join(', ')}</span><button type="button" data-hsel="clear">Put back</button></div>`:'')+(res.length?fan(res):'<div class="none">No resource cards</div>')+(!XPk(S.layout)&&dv.length?fan(dv):'')+(XPk(S.layout)?`<div class="coin" title="Gold"><i></i>${me.gold||0} gold</div>`:'')+(res.length?`<span class="peekhint" aria-hidden="true">Scroll down for your full hand</span>`:'')}
 const CICO={path:'<rect x="6" y="20" width="28" height="7" rx="3.5" transform="rotate(-30 20 23.5)" fill="#e8d3a8" stroke="#13212a" stroke-width="2"/>',hamlet:'<path d="M10 30V19l10-8 10 8v11z" fill="#fbf4e2" stroke="#13212a" stroke-width="2" stroke-linejoin="round"/><rect x="17" y="22" width="6" height="8" fill="#13212a"/>',beacon:'<path d="M5 31V20l8-7 8 7v11z M21 31V12l7-5 7 5v19z" fill="#fbf4e2" stroke="#13212a" stroke-width="2" stroke-linejoin="round"/><rect x="26" y="15" width="4" height="5" fill="#13212a"/>',harbor:'<path d="M10 28V17l10-8 10 8v11z" fill="#fbf4e2" stroke="#13212a" stroke-width="2" stroke-linejoin="round"/><path d="M20 18v9M16 21h8M15 25q5 5 10 0" fill="none" stroke="#13212a" stroke-width="2" stroke-linecap="round"/><path d="M4 34q4-3 8 0t8 0 8 0 8 0" fill="none" stroke="#7fd0e0" stroke-width="2"/>',charter:'<rect x="11" y="7" width="18" height="26" rx="3" fill="#fbf4e2" stroke="#13212a" stroke-width="2"/><path d="M20 13l2 4.5 4.5.5-3.5 3 1 4.5-4-2.5-4 2.5 1-4.5-3.5-3 4.5-.5z" fill="#e0a91f" stroke="#13212a" stroke-width="1.2"/>',ship:'<svg x="5" y="7" width="30" height="26" viewBox="0 0 26 22" style="color:#e5484d"><use href="#m-boat"/></svg>',guard:'<path d="M13 33V14h14v19z" fill="#c9ced1" stroke="#13212a" stroke-width="2"/><path d="M11 14V8h4v3h3V8h4v3h3V8h4v6z" fill="#c9ced1" stroke="#13212a" stroke-width="2" stroke-linejoin="round"/><rect x="18" y="24" width="4" height="9" fill="#13212a"/>',crew:'<circle cx="20" cy="13" r="5" fill="#fbf4e2" stroke="#13212a" stroke-width="2"/><path d="M11 32q0-11 9-11t9 11z" fill="#e8b630" stroke="#13212a" stroke-width="2" stroke-linejoin="round"/>',settler:'<circle cx="14" cy="14" r="4.5" fill="#fbf4e2" stroke="#13212a" stroke-width="2"/><circle cx="26" cy="14" r="4.5" fill="#fbf4e2" stroke="#13212a" stroke-width="2"/><path d="M6 32q0-10 8-10t8 10z M18 32q0-10 8-10t8 10z" fill="#8fc455" stroke="#13212a" stroke-width="2" stroke-linejoin="round"/>'};
 function costHTML(list){return list.map(([ic,name,note,c])=>{const parts=Object.entries(c);const say=parts.map(([r,n])=>n+' '+RN[r]).join(', ');
  return `<li><span class="ic" aria-hidden="true"><svg viewBox="0 0 40 40" width="40" height="40">${CICO[ic]}</svg></span><span class="nm"><b>${name}</b><span>${note}</span></span><span class="ch" aria-hidden="true">${parts.map(([r,n])=>`<span class="rc"><i style="background:${RC[r]}"><svg viewBox="0 0 48 32" width="22" height="15"><use href="#m-${r}"/></svg></i><em>${n}</em> ${RN[r]}</span>`).join('')}</span><span class="sr">costs ${say}</span></li>`}).join('')}
@@ -1060,7 +1136,7 @@ let rKey='';function rulesUpd(){const g=S&&S.layout?S:null,o=(g&&g.opts)||{},lay
  let any=0;document.querySelectorAll('#rexp>[data-x]').forEach(e=>{const v=!g||on[e.dataset.x];e.hidden=!v;if(v)any++});
  $('rtgt').textContent=g?`This game plays to ${tg} points instead of ${xp?17:10}.`:'Play a short game to 8 or a long one to 12 or 14.';
  $('rxhd').hidden=$('rxsub').hidden=$('rexp').hidden=!any;$('rxhd').textContent=g?'Expansions in this game':'Expansions';$('rxsub').textContent=g?'These are on in this game.':'The host picks these when setting up a room. Mix them however you like.'}
-function render(){rulesUpd();topBar();trayUpd();{const bw=$('bwrap'),cp=S&&(S.phase=='play'||S.phase=='setup')&&S.players[S.cur];if(bw)bw.style.setProperty('--pc',cp?cp.color:'transparent')}miniCost();trackPanel();draw();renderPop();drawChat();cardBar();const side=$('side');if(!S||S.phase=='lobby'){side.innerHTML=`<div class="box"><h3>Welcome</h3><p class="mut">Start or join a game from the menu.</p><div class="btns"><button data-act="menu">Open menu</button></div></div>`;return}
+function render(){rulesUpd();topBar();trayUpd();{const bw=$('bwrap'),cp=S&&(S.phase=='play'||S.phase=='setup')&&S.players[S.cur];if(bw)bw.style.setProperty('--pc',cp?cp.color:'transparent')}miniCost();trackPanel();draw();renderPop();drawChat();cardBar();if(!S||S.phase=='lobby'){$('turnp').innerHTML='';$('rail').hidden=true;$('bwrap').classList.remove('hasrail');$('tabp').hidden=true;$('bwrap').classList.remove('tabopen');return}
  if(S.phase=='over'&&overShown!=S.v&&ui.screen!='over'){overShown=S.v;showScreen('over')}
  const p=P(S),me=viewer(),mt=myTurn()&&canWrite&&!busy,main=mt&&S.phase=='play'&&S.step=='main';let h='';
  // status
@@ -1075,6 +1151,7 @@ function render(){rulesUpd();topBar();trayUpd();{const bw=$('bwrap'),cp=S&&(S.ph
  h+=alerts();
  // players
  if(S.opts.raiders)h+=`<div class="box"><p class="mut" style="margin:0">Raiders: ${'●'.repeat(S.raid||0)}${'○'.repeat(5-(S.raid||0))} (${S.raid||0} of 5 sightings, raid at 5). Your towers: ${(me&&me.guards)||0}</p></div>`;
+ const hTurn0=h;h='';var hX='',hDev='';
  // hand
  if(me){
   // build
@@ -1090,9 +1167,11 @@ function render(){rulesUpd();topBar();trayUpd();{const bw=$('bwrap'),cp=S&&(S.ph
    ${mb.length?mb.map(([b,i],j)=>`<div class="brow"><div><b>Boat ${j+1}</b> <span class="mut">${b.cargo.length?b.cargo.map(c=>CN[c]).join(', '):'empty'} · ${Math.min(bLoad(b),bCap(me))}/${bCap(me)} full · ${Math.max(0,bMax(me,b)-(b.mv||0))} moves left${(b.mv||0)>=99?' (stopped by a discovery)':b.boost?' (boosted)':''}</span></div><span class="btns" style="margin:0;flex-wrap:nowrap"><button class="sm" data-act="xboost" data-i="${i}" title="Pay 1 Wheat for 2 extra moves this turn" ${ok&&!b.boost&&(b.mv||0)<99&&me.hand.honey>0?'':'disabled'}>+2 moves (1 Wheat)</button><button class="sm ${ui.boat===i?'on':''}" data-act="bsel" data-i="${i}" ${ok?'':'disabled'}>${ui.boat===i?'Selected':'Select'}</button></span></div>`).join(''):'<p class="mut">No boats yet. Click a water edge beside your harbor settlement to build one.</p>'}
    ${allV.filter(v=>S.vo[v]==me.i&&S.vk[v]==2).map((v,j)=>{const a=(S.bay||{})[v]||[];return `<div class="brow"><div><b>Harbor bay ${j+1}</b> <span class="mut">${a.map(c=>CN[c]).join(', ')||'empty'} · ${bayL(a)}/${BAYCAP} full</span></div><button class="sm" data-act="xbhire" data-v="${v}" title="Hire a crew (${RN.kelp} + ${RN.salt}) to wait here for a boat" ${ok&&bayL(a)+1<=BAYCAP&&afford(me,COST.crew)?'':'disabled'}>Hire crew here</button><button class="sm" data-act="xbset" data-v="${v}" title="Settlers cost Timber, Clay, Wheat and Wool" ${ok&&fitsIn(a,'settler',BAYCAP)&&me.left.hamlet>0&&afford(me,COST.settler)?'':'disabled'}>Settlers here</button></div>`}).join('')}
    ${acts?`<div class="btns" style="margin-top:6px">${acts}</div>`:''}</div>`}
+  hX=h;h='';
   // cards
   const all=[...me.cards.map((c,i)=>({c,i,fresh:false})),...me.fresh.map(c=>({c,i:-1,fresh:true}))];
   if(!XPk(S.layout))h+=`<div class="box"><h3>Development cards <small>${all.length?'one per turn':'none yet'}</small></h3>${all.map(x=>{const ok=me===p&&mt&&x.c!='relic'&&!x.fresh&&!S.dev&&(S.step=='main'||(x.c=='warden'&&S.step=='roll'));return `<div class="cardrow"><div><b>${CARDS[x.c][0]}</b> <span class="mut">${CARDS[x.c][1]}${x.fresh&&x.c!='relic'?' Playable next turn.':''}</span></div>${x.c=='relic'?'<span class="badge">+1</span>':`<button class="sm" data-act="play" data-i="${x.i}" ${ok?'':'disabled'}>Play</button>`}</div>`}).join('')}</div>`;
+  hDev=h;h='';
   // hand + trade / bank prompts
   {const sel=ui.sel||{},ns=RES.reduce((a,r)=>a+(sel[r]||0),0),pt=S.phase=='play',others=S.players.filter(q=>q!==me),selTxt=ns?RES.filter(r=>sel[r]).map(r=>`${chip(r,sel[r])}`).join(''):'<span class="mut">nothing yet</span>';
    h+=`<div class="box"><h3>Your hand <small>${cnt(me)} cards${XPk(S.layout)?` · ${me.gold||0} gold`:''}</small></h3><div class="chips">${RES.map(r=>`<span class="chip${sel[r]?' on':''}"><i style="background:${RC[r]}"></i>${RN[r]} <b>${me.hand[r]}</b></span>`).join('')}</div><p class="mut" style="margin:8px 0 0;font-size:13px">Click cards at the bottom of the board to pick them for a trade, a bank exchange or a discard.</p></div>`;
@@ -1109,7 +1188,7 @@ function render(){rulesUpd();topBar();trayUpd();{const bw=$('bwrap'),cp=S&&(S.ph
    h+=`<div class="sfoot"><button class="${ui.panel=='trade'?'pri':''}" data-act="ptrade" ${pt?'':'disabled'} aria-pressed="${ui.panel=='trade'}">Trade</button><button class="${ui.panel=='bank'?'pri':''}" data-act="pbank" ${pt?'':'disabled'} aria-pressed="${ui.panel=='bank'}">Bank exchange</button></div>`}}
  }else if(MODE=='online')h+=`<div class="box"><p class="mut">You're watching this game.</p></div>`;
  {const lp=$('logp');if(lp){if(!lp.querySelector('.lpb'))lp.innerHTML=`<div class="lph" id="lph" title="Drag to move"><h3>Log <small id="lpr"></small></h3><button type="button" id="lpx">Close</button></div><div class="lpb" id="lpb"></div>`;$('lpr').textContent=MODE=='online'?'Room '+CODE:'';$('lpb').innerHTML=`${S.log.map(l=>`<p>${l.p>=0&&S.players[l.p]?nameHTML(S.players[l.p])+' ':''}${esc(l.m)}</p>`).join('')}`}}
- side.innerHTML=h}
+ panels(hTurn0,hX,hDev,h)}
 function ctrHTML(me){const c=ui.ctr,n=x=>RES.reduce((a,r)=>a+(c[x][r]||0),0);return `<div class="ctr" style="margin-top:10px"><div class="trow mut"><span></span><span>You give</span><span>You get</span></div>${RES.map(r=>`<div class="trow"><span>${chip(r)}</span>${['give','get'].map(sd=>`<span class="stp"><button class="sm" data-act="c" data-sd="${sd}" data-r="${r}" data-d="-1" ${(c[sd][r]||0)>0?'':'disabled'} aria-label="less">−</button><b>${c[sd][r]||0}</b><button class="sm" data-act="c" data-sd="${sd}" data-r="${r}" data-d="1" ${sd=='get'||(c.give[r]||0)<me.hand[r]?'':'disabled'} aria-label="more">+</button></span>`).join('')}</div>`).join('')}<div class="btns" style="margin-top:8px"><button class="pri" data-act="ctrgo" ${n('give')&&n('get')&&!busy?'':'disabled'}>Send counter-offer</button><button data-act="ctrx">Back</button></div></div>`}
 function alerts(){let h='';if(S.phase!='play'||!canWrite)return h;const p=P(S);
  // discard
@@ -1149,8 +1228,8 @@ function onAct(ev){const b=ev.target.closest('[data-act]');if(!b||b.disabled||b.
  case 'pkx':ui.pick=null;render();break;
  case 'bg':ui.bank.g=r;if(ui.bank.w==r)ui.bank.w=null;render();break;
  case 'bw':ui.bank.w=r;render();break;
- case 'ptrade':ui.panel=ui.panel=='trade'?null:'trade';render();setTimeout(()=>{const x=document.querySelector('.box.prompt');if(x)x.scrollIntoView({block:'end',behavior:'smooth'})},0);break;
- case 'pbank':ui.panel=ui.panel=='bank'?null:'bank';render();setTimeout(()=>{const x=document.querySelector('.box.prompt');if(x)x.scrollIntoView({block:'end',behavior:'smooth'})},0);break;
+ case 'ptrade':ui.panel=ui.panel=='trade'?null:'trade';ui.tab='trade';render();setTimeout(()=>{const x=document.querySelector('.box.prompt');if(x)x.scrollIntoView({block:'end',behavior:'smooth'})},0);break;
+ case 'pbank':ui.panel=ui.panel=='bank'?null:'bank';ui.tab='trade';render();setTimeout(()=>{const x=document.querySelector('.box.prompt');if(x)x.scrollIntoView({block:'end',behavior:'smooth'})},0);break;
  case 'pclose2':ui.panel=null;render();break;
  case 'bank2':{const sel=ui.sel||{},g=RES.find(r=>sel[r]),w=ui.bank.w;if(!g||!w)break;commit('bank',g,w).then(ok=>{ui.sel={};ui.bank.w=null;render()});break}
  case 'offer2':{const me=viewer(),sel=ui.sel||{},give={},get={...ui.tr.get};if(!me)break;RES.forEach(r=>{if(sel[r])give[r]=sel[r]});ui.tr={give:{},get:{}};ui.sel={};commit('post',me.i,+b.dataset.p,give,get).then(()=>{ui.panel=null;render()});break}
@@ -1174,7 +1253,7 @@ function onAct(ev){const b=ev.target.closest('[data-act]');if(!b||b.disabled||b.
  case 'dpick':{const sel={};RES.forEach(r=>{if((ui.sel||{})[r])sel[r]=ui.sel[r]});ui.sel={};ui.dsel={};commit('discard',+b.dataset.p,sel);break}
  case 'dgo':{const sel={...ui.dsel};ui.dsel={};commit('discard',+b.dataset.p,sel);break}
  }}
-$('side').addEventListener('click',onAct);$('dtray').addEventListener('click',e=>{if($('dtray').classList.contains('can'))onAct(e)});$('topbar').addEventListener('click',e=>{if(e.target.closest('[data-act]'))onAct(e)});$('pop').addEventListener('click',onAct);$('mcost').addEventListener('click',onAct);
+$('turnp').addEventListener('click',onAct);$('tabp').addEventListener('click',onAct);$('dtray').addEventListener('click',e=>{if($('dtray').classList.contains('can'))onAct(e)});$('topbar').addEventListener('click',e=>{if(e.target.closest('[data-act]'))onAct(e)});$('pop').addEventListener('click',onAct);$('mcost').addEventListener('click',onAct);
 window.addEventListener('keydown',e=>{if(e.key=='Escape'&&ui.mode){ui.mode=null;render()}});
 draw();init();
 }
