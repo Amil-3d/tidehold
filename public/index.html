@@ -383,7 +383,7 @@ function raid(s){const def=s.players.map(p=>(p.guards||0)+p.wardens);log(s,-1,'R
 
 function nextSetup(s){s.sIdx++;s.turnStart=Date.now();if(s.sIdx>=s.order.length){s.phase='play';s.cur=0;s.step='roll';log(s,-1,'Setup is done. Let the game begin.')}else{s.cur=s.order[s.sIdx];s.need='hamlet'}}
 const A={
- start(s){const n=s.players.length;if(s.phase=='lobby'&&XPk(s.layout)){const want=n<=4?'explore4':'explore';if(s.layout!=want){setLayout(s,want);setGeo(want)}}if(s.phase!='lobby'||n<2||n>LAYOUT[s.layout].max)return false;if(XPk(s.layout))s.players.forEach(q=>q.gold=2);s.order=[...Array(n).keys(),...[...Array(n).keys()].reverse()];s.sIdx=0;s.cur=s.order[0];s.need='hamlet';s.phase='setup';s.turnStart=Date.now();log(s,-1,'The game begins. Place your first settlements.');return true},
+ start(s){const n=s.players.length;if(s.phase=='lobby'&&XPk(s.layout)){const want=n<=4?'explore4':'explore';if(s.layout!=want){setLayout(s,want);setGeo(want)}}if(s.phase!='lobby'||n<2||n>LAYOUT[s.layout].max)return false;{const old=s.players.slice();shuffle(s.players);const mp={};s.players.forEach((q,k)=>{mp[q.i]=k;q.i=k});s.log.forEach(e=>{if(e.p>=0&&mp[e.p]!=null)e.p=mp[e.p]});log(s,-1,'Turn order is drawn at random: '+s.players.map(q=>q.name).join(', then ')+'.')}if(XPk(s.layout))s.players.forEach(q=>q.gold=2);s.order=[...Array(n).keys(),...[...Array(n).keys()].reverse()];s.sIdx=0;s.cur=s.order[0];s.need='hamlet';s.phase='setup';s.turnStart=Date.now();log(s,-1,'The game begins. Place your first settlements.');return true},
  setupHamlet(s,v){const p=P(s);if(s.phase!='setup'||s.need!='hamlet'||!legalHamlets(s,p.i,true).includes(v))return false;
   s.vo[v]=p.i;s.vk[v]=1;p.left.hamlet--;s.lastV=v;s.need='path';reveal(s,p,[v]);
   if(XPk(s.layout)&&s.sIdx<s.players.length){s.vk[v]=2;p.left.hamlet++;p.left.beacon--;const got={};
@@ -592,6 +592,8 @@ function aiPending(){if(!S||(S.phase!='setup'&&S.phase!='play'))return false;con
 function driver(){if(MODE=='local')return true;if(!online)return false;const me=mySeat();if(me<0)return false;if(S.host==myId)return true;return Date.now()-lastChange>9000}
 setInterval(()=>{if(!S||busy||!aiPending()||!driver())return;if(Date.now()-lastAi<750||Date.now()-lastChange<650)return;lastAi=Date.now();commit(aiStep)},200);
 
+document.addEventListener('input',e=>{if(e.target&&e.target.id=='snick'){nick=e.target.value;try{localStorage.setItem('tidehold-nick',nick)}catch(_){}}});
+document.addEventListener('submit',e=>{if(!e.target||e.target.id!='sitf')return;e.preventDefault();const v=($('snick').value||'').trim();if(!v){toast('Type your name first.');$('snick').focus();return}nick=v;try{localStorage.setItem('tidehold-nick',nick)}catch(_){}sitDown()});
 window.addEventListener('hashchange',()=>{const m=location.hash.replace('#','').match(/^room-([A-Z0-9]{5})$/);if(m&&m[1]!==CODE)joinRoom(m[1])});
 function init(){connect();const m=location.hash.replace('#','').match(/^room-([A-Z0-9]{5})$/);if(m)joinRoom(m[1]);else showScreen('home')}
 async function createRoom(){if(!nick.trim()){toast('Type your name first.');return}
@@ -600,6 +602,7 @@ async function createRoom(){if(!nick.trim()){toast('Type your name first.');retu
  catch(e){toast('Could not create a room. The server may be waking up, try again in a few seconds.')}}
 function joinRoom(code){code=String(code||'').toUpperCase().trim();if(!/^[A-Z0-9]{5}$/.test(code)){toast('Room codes are 5 letters or numbers.');return}
  MODE='online';S=null;CODE=code;setHash(code);send({t:'watch',code,uid:myId});ui.screen='joining';$('screen').hidden=false;$('dlg').innerHTML=`<h2>Joining ${esc(code)}…</h2><p class="mut">Finding the room. If the server was asleep this can take up to a minute.</p><button data-a="home">Back</button>`}
+function sitDown(){commit(s=>{if(s.phase!='lobby'||s.players.length>=6||s.players.some(p=>p.uid==myId))return false;growTo(s);s.players.push(mkPlayer(s,nick.trim(),myId,false));log(s,s.players.length-1,'joins the room.');return true})}
 function setHash(code){try{history.replaceState(null,'',code?'#room-'+code:location.pathname+location.search)}catch(e){location.hash=code?'room-'+code:''}}
 function leave(){if(MODE=='online')send({t:'unwatch'});chatLog=[];presentU=new Set();$('chat').hidden=true;S=null;MODE=null;CODE=null;setHash(null);ui.mode=null;showScreen('home');draw()}
 function drawRooms(){const el=$('rooms');if(!el)return;if(!online){el.innerHTML='<p class="mut">Connecting to the game server…</p>';return}
@@ -671,13 +674,13 @@ function optsHTML(o,edit,np){const dis=edit?'':'disabled';np=np||0;
  <p class="mut" style="margin:10px 0 6px">Turn timer</p><div class="btns">${[0,60,90,120].map(k=>`<button class="sm ${(o.timer||0)==k?'on':''}" data-a="otmr" data-k="${k}" ${dis}>${k?k+'s':'Off'}</button>`).join('')}</div>
  <p class="mut" style="margin:10px 0 6px">Points to win</p><div class="btns">${(()=>{const base=XPk(o.layout)?17:10;return [base,...(XPk(o.layout)?[12,14,20]:[8,12,14])].map((k,j)=>`<button class="sm ${o.target==k?'on':''}" data-a="otgt" data-k="${k}" ${dis}>${j?k:`Base (${k})`}</button>`).join('')})()}</div>
  ${XPk(o.layout)?`<p class="mut" style="margin:10px 0 6px">Gold trades per turn <span style="font-weight:400">(2 gold for 1 resource)</span></p><div class="btns">${[1,2,3,4,5,6,7,8,9,10,0].map(k=>`<button class="sm ${((o.gtl==null?2:o.gtl))==k?'on':''}" data-a="ogtl" data-k="${k}" ${dis}>${k?k:'Unlimited'}</button>`).join('')}</div>`:''}</div>`}
-function lobby(){const d=$('dlg');if(!S)return;const me=mySeat(),host=S.host==myId,mx=LAYOUT[S.layout].max,full=S.players.length>=6;
+function lobby(){const d=$('dlg');if(!S)return;const af=document.activeElement&&document.activeElement.id=='snick';setTimeout(()=>{const n=$('snick');if(n&&af){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},0);const me=mySeat(),host=S.host==myId,mx=LAYOUT[S.layout].max,full=S.players.length>=6;
  d.innerHTML=`<h2>Room</h2><div class="code" aria-label="Room code">${esc(CODE)}</div>
  <p>Send your friends this link, or have them open the site and type the code.</p><div class="row"><input readonly id="shl" value="${esc(location.origin+location.pathname+'#room-'+CODE)}" aria-label="Room link"><button data-a="copy">Copy link</button></div>
  <div style="display:flex;flex-direction:column;gap:6px">${S.players.map((p,i)=>`<div class="seat"><span class="dot" style="background:${p.color}"></span><b>${esc(p.name)}</b><span class="mut">${p.ai?'Computer':i==0?'Host':p.uid==myId?'You':'Friend'}</span>${host&&i>0?`<button class="sm" data-a="kick" data-i="${i}" aria-label="Remove seat">Remove</button>`:''}</div>`).join('')}
  ${Array.from({length:Math.max(0,mx-S.players.length)},()=>'<div class="seat mut"><span class="dot" style="background:transparent"></span><b>Open seat</b></div>').join('')}</div>
  ${mx<6?'<p class="mut" style="margin:0">Up to 6 players. A 5th player switches the room to the Grand Isles board.</p>':''}
- ${me<0?(full?'<p class="mut">This room is full. You can watch once it starts.</p>':`<button class="pri" data-a="sit">Take a seat as ${esc(nick.trim()||'Player')}</button>`):''}
+ ${me<0?(full?'<p class="mut">This room is full. You can watch once it starts.</p>':`<form class="row" id="sitf"><input id="snick" maxlength="16" value="${esc(nick)}" placeholder="Your name" autocomplete="nickname" aria-label="Your name"><button class="pri" type="submit">Join room</button></form>`):''}
  <div class="hr"></div>${optsHTML(S.opts,host,S.players.length)}
  ${host?`<div class="btns"><button data-a="addai" ${full?'disabled':''}>Add computer player</button><button class="pri" data-a="start" ${S.players.length<2||S.players.length>mx?'disabled':''}>Start game</button></div>`:'<p class="mut">Waiting for the host to start the game.</p>'}
  <button data-a="home">Leave room</button>`;}
@@ -701,7 +704,7 @@ $('screen').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');
  else if(a=='lcount'){const c=ui.localCfg;c.n=+b.dataset.k;if(c.n>LAYOUT[c.opts.layout].max){c.opts.layout='grand';preview=newState(c.opts);draw()}localSetup()}
  else if(a=='lai'){const p=ui.localCfg.seats[+b.dataset.i];p.ai=!p.ai;localSetup()}
  else if(a=='lstart'){const c=ui.localCfg,s=newState(c.opts);c.seats.slice(0,c.n).forEach(x=>s.players.push(mkPlayer(s,x.n.trim(),null,x.ai)));A.start(s);MODE='local';S=s;overShown=-1;showScreen(null)}
- else if(a=='sit'){if(!nick.trim()){toast('Type your name on the main menu first.');return}commit(s=>{if(s.phase!='lobby'||s.players.length>=6||s.players.some(p=>p.uid==myId))return false;growTo(s);s.players.push(mkPlayer(s,nick.trim(),myId,false));log(s,s.players.length-1,'joins the room.');return true})}
+ else if(a=='sit'){if(!nick.trim()){toast('Type your name first.');return}sitDown()}
  else if(a=='addai')commit(s=>{if(s.players.length>=6)return false;growTo(s);s.players.push(mkPlayer(s,'',null,true));return true});
  else if(a=='kick'){const i=+b.dataset.i;commit(s=>{if(s.phase!='lobby'||!s.players[i])return false;s.players.splice(i,1);recolor(s);return true})}
  else if(a=='start')commit('start');
