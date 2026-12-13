@@ -286,6 +286,7 @@ input{min-height:40px;border-radius:var(--r)}
 .tabb{flex:1;min-height:0;overflow:auto;padding:var(--s3);display:none;flex-direction:column;gap:var(--s3)}
 .tabb.on{display:flex}
 .tabb .sfoot{position:static;margin:0;padding:0;border:0;background:none}
+.lobchat .chat{border:1px solid var(--chrome-line);border-radius:4px}.lobchat .chat .msgs{max-height:140px;min-height:60px}.lobchat #chatmin,.tabc #chatmin{display:none}
 .tabc{padding:0}.tabc .chat{height:100%;border:0}.tabc .chat .msgs{max-height:none;flex:1}
 .bl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--s2)}
 .bl li{display:grid;grid-template-columns:44px 1fr auto;gap:var(--s2) var(--s3);align-items:center;padding:var(--s2);border:1px solid var(--line);border-radius:var(--r-lg);background:var(--bg)}
@@ -881,7 +882,7 @@ function fx(o,n){if(!o||!n||o.layout!==n.layout||!o.vo||o.players.length!==n.pla
  const S0=S;S=n;const mine=myTurn()&&(n.phase=='play'||n.phase=='setup');S=S0;
  if(mine&&(!wasMine||o.cur!==n.cur)){setTimeout(()=>{banner(MODE=='local'?`${n.players[n.cur].name}'s turn`:'Your turn!');sfx('turn')},n.rollId!==o.rollId?1400:50)}
  document.title=(mine&&MODE=='online'?'● Your turn · ':'')+'Riverhold'}
-function drawChat(){const c=$('chat');c.hidden=!(MODE=='online'&&S);const box=$('msgs');if(!box)return;
+function drawChat(){const c=$('chat');if(!c)return;c.hidden=!(MODE=='online'&&S);const box=$('msgs');if(!box)return;
  box.innerHTML=chatLog.map(m=>{const p=S&&S.players.find(q=>q.uid&&q.uid===m.uid);return `<p><b style="color:${p?p.color:'#bfeaf2'}">${esc(p?p.name:m.name||'Guest')}</b> ${esc(m.text)}</p>`}).join('')||'<p style="opacity:.7">Say hi to the table.</p>';box.scrollTop=box.scrollHeight}
 const QUICK=['gg','nice!','anyone trade?','ugh, the robber','🔥','😂'];
 document.querySelector('#chat .quick').innerHTML=QUICK.map(q=>`<button type="button" data-q="${esc(q)}">${esc(q)}</button>`).join('');
@@ -896,7 +897,7 @@ setInterval(()=>{const t=timeLeft(),el=$('tmr'),bt=$('btimer');if(bt){if(t==null
  const drive=MODE=='local'||(online&&mySeat()>=0&&(S.host==myId||t<-6));if(drive)commit('timeout',S.turnStart)},500);
 
 /* ---------- screens ---------- */
-function showScreen(k){ui.screen=k;const sc=$('screen');sc.classList.remove('homes');if(!k){sc.hidden=true;render();return}sc.hidden=false;$('dlg').classList.remove('wide');
+function showScreen(k){if(k!=='lobby')parkChat();ui.screen=k;const sc=$('screen');sc.classList.remove('homes');if(!k){sc.hidden=true;render();return}sc.hidden=false;$('dlg').classList.remove('wide');
  if(k=='home')home();else if(k=='lobby')lobby();else if(k=='local')localSetup();else if(k=='over')over()}
 function home(){const d=$('dlg');d.classList.add('wide');$('screen').classList.add('homes');
  d.innerHTML=`<div class="brand"><h2><svg class="logo" viewBox="120 70 270 372" aria-hidden="true"><polygon points="217,80 225,125 225,395 217,432 209,395 209,125" fill="#c8a45c"/><polygon points="137,160 209,152 209,168" fill="#c8a45c"/><polyline points="209,160 307,160 154,270 371,386" fill="none" stroke="#c8a45c" stroke-width="15" stroke-linejoin="miter" stroke-miterlimit="6"/></svg>Riverhold</h2><span>2 to 6 players</span></div>
@@ -918,7 +919,8 @@ function optsHTML(o,edit,np){const dis=edit?'':'disabled';np=np||0;
  <p class="mut" style="margin:10px 0 6px">Turn timer</p><div class="btns">${[0,30,60,90,120,180,300].map(k=>`<button class="sm ${(o.timer||0)==k?'on':''}" data-a="otmr" data-k="${k}" ${dis}>${k?(k<120?k+'s':k/60+' min'):'Off'}</button>`).join('')}<label class="row" style="gap:6px;flex:none"><span class="mut" style="font-size:13px">Custom</span><input type="number" min="10" max="900" step="5" id="otmrc" value="${[0,30,60,90,120,180,300].includes(o.timer||0)?'':o.timer}" placeholder="sec" style="width:84px;min-height:36px" aria-label="Custom turn timer in seconds" ${dis}></label></div>
  <p class="mut" style="margin:10px 0 6px">Points to win</p><div class="btns">${(()=>{const base=XPk(o.layout)?17:10;return [base,...(XPk(o.layout)?[12,14,20]:[8,12,14])].map((k,j)=>`<button class="sm ${o.target==k?'on':''}" data-a="otgt" data-k="${k}" ${dis}>${j?k:`Base (${k})`}</button>`).join('')})()}</div>
  ${XPk(o.layout)?`<p class="mut" style="margin:10px 0 6px">Gold trades per turn <span style="font-weight:400">(2 gold for 1 resource)</span></p><div class="btns">${[1,2,3,4,5,6,7,8,9,10,0].map(k=>`<button class="sm ${((o.gtl==null?2:o.gtl))==k?'on':''}" data-a="ogtl" data-k="${k}" ${dis}>${k?k:'Unlimited'}</button>`).join('')}</div>`:''}</div>`}
-function lobby(){const d=$('dlg');if(!S)return;const af=document.activeElement&&document.activeElement.id=='snick';setTimeout(()=>{const n=$('snick');if(n&&af){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},0);const me=mySeat(),host=S.host==myId,mx=LAYOUT[S.layout].max,full=S.players.length>=6;
+function parkChat(){const c=$('chat'),t=$('tab-chat');if(c&&t&&c.parentNode!==t)t.appendChild(c)}
+function lobby(){const d=$('dlg');if(!S)return;const cfo=document.activeElement&&document.activeElement.id=='chatin';parkChat();const af=document.activeElement&&document.activeElement.id=='snick';setTimeout(()=>{const n=$('snick');if(n&&af){n.focus();n.setSelectionRange(n.value.length,n.value.length)}},0);const me=mySeat(),host=S.host==myId,mx=LAYOUT[S.layout].max,full=S.players.length>=6;
  d.innerHTML=`<h2>Room</h2><div class="code" aria-label="Room code">${esc(CODE)}</div>
  <p>Send your friends this link, or have them open the site and type the code.</p><div class="row"><input readonly id="shl" value="${esc(location.origin+location.pathname+'#room-'+CODE)}" aria-label="Room link"><button data-a="copy">Copy link</button></div>
  <div style="display:flex;flex-direction:column;gap:6px">${S.players.map((p,i)=>`<div class="seat"><span class="dot" style="background:${p.color}"></span><b>${esc(p.name)}</b><span class="mut">${p.ai?'Computer':i==0?'Host':p.uid==myId?'You':'Friend'}</span>${host&&i>0?`<button class="sm" data-a="kick" data-i="${i}" aria-label="Remove seat">Remove</button>`:''}</div>`).join('')}
@@ -927,7 +929,7 @@ function lobby(){const d=$('dlg');if(!S)return;const af=document.activeElement&&
  ${me<0?(full?'<p class="mut">This room is full. You can watch once it starts.</p>':`<form class="row" id="sitf"><input id="snick" maxlength="16" value="${esc(nick)}" placeholder="Your name" autocomplete="nickname" aria-label="Your name"><button class="pri" type="submit">Join room</button></form>`):''}
  <div class="hr"></div>${optsHTML(S.opts,host,S.players.length)}
  ${host?`<div class="btns"><button data-a="addai" ${full?'disabled':''}>Add computer player</button><button class="pri" data-a="start" ${S.players.length<2||S.players.length>mx?'disabled':''}>Start game</button></div>`:'<p class="mut">Waiting for the host to start the game.</p>'}
- <button data-a="home">Leave room</button>`;}
+ <button data-a="home">Leave room</button>`;;{const slot=document.createElement('div');slot.className='lobchat';slot.style.marginTop='12px';{const sl=d.querySelector('.seat');if(sl)sl.parentNode.after(slot);else d.appendChild(slot)}slot.appendChild($('chat'));drawChat();if(cfo)$('chatin').focus()}}
 function localSetup(){const d=$('dlg');const c=ui.localCfg||(ui.localCfg={n:3,opts:{...DEFOPTS},seats:[{n:nick.trim()||'Player 1',ai:false},...AINAMES.slice(1).map(n=>({n,ai:true}))]});const mx=LAYOUT[c.opts.layout].max;if(c.n>mx)c.n=mx;
  d.innerHTML=`<h2>Local game</h2><p class="mut">Everyone at this screen takes turns. Hands show only on that player's turn.</p>
  <div class="btns">${[2,3,4,5,6].map(k=>`<button class="${k==c.n?'on':''}" data-a="lcount" data-k="${k}">${k} players</button>`).join('')}</div>
