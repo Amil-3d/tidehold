@@ -1009,13 +1009,14 @@ const PAINT={
    o+=`<path d="${L}" fill="#c5cbce"/><path d="${Rr}" fill="#59626a"/><path d="M${f1(tx)} ${f1(py-h)}L${f1(tx-w*.3)} ${f1(py-h*.2)}M${f1(tx+w*.2)} ${f1(py-h*.65)}L${f1(tx+w*.1)} ${f1(py)}" stroke="#3f474e" stroke-width=".7" opacity=".6"/><path d="M${f1(px-w*.55)} ${f1(py-h*.45)}L${f1(px-w*.3)} ${f1(py)}" stroke="#e5e9eb" stroke-width=".8" opacity=".7"/>`+
     (sh?`<path d="M${f1(tx-w*.22)} ${f1(py-h*.62)}L${f1(tx)} ${f1(py-h)}L${f1(tx+w*.18)} ${f1(py-h*.66)}L${f1(tx+.3)} ${f1(py-h*.74)}Z" fill="#f4f6f7"/>`:'')});
   o+=dabs(x,y,58,24,['#a9b1b5','#4c545a'],4,1.2,.5,rn);return o},
- copper(x,y,rn){let o=`<rect x="${x-70}" y="${y-70}" width="140" height="140" fill="#c4612c"/>`+dabs(x,y,58,60,['#d27a3d','#b5521f','#dd8a4c','#a94a1c'],10,6,.55,rn);
-  const cx=x+(rn()-.5)*14,cy=y+(rn()-.5)*10;[[40,30,'#b0501f'],[32,23,'#9b4318'],[24,17,'#853814'],[16,11,'#6e2e10']].forEach(([a,b,c],k)=>{o+=`<path d="${blob(cx,cy+k*2,a,b,11,rn,.18)}" fill="${c}"/><path d="${blob(cx,cy+k*2-1.2,a,b,11,rn,.18)}" fill="none" stroke="#e7a06a" stroke-width="1" opacity=".55"/>`});
-  o+=dabs(cx,cy,24,16,['#5e260c','#c06a35'],5,1.2,.5,rn);
-  [[-30,-6],[28,10]].forEach(([dx,dy])=>{const px=cx+dx,py=cy+dy;o+=`<path d="M${f1(px)} ${f1(py-7)}l${f1(dx>0?-6:6)} 12M${f1(px+3)} ${f1(py-7)}l${f1(dx>0?-6:6)} 12" stroke="#5a3a1c" stroke-width="1.1"/>`;for(let k=1;k<5;k++)o+=`<path d="M${f1(px+(dx>0?-1.5:1.5)*k)} ${f1(py-7+k*2.4)}h3" stroke="#5a3a1c" stroke-width=".8"/>`});
-  hexPts(x,y,r0(),2,rn,34).forEach(([px,py])=>{for(let a=0;a<3;a++)for(let b=0;b<3-a;b++)o+=`<rect x="${f1(px-7+b*5+a*2.5)}" y="${f1(py-a*3)}" width="4.6" height="2.8" fill="#8a3a17" stroke="#5e2510" stroke-width=".5"/>`});
-  {const c=hexPts(x,y,r0(),1,rn,36)[0];if(c)o+=`<rect x="${f1(c[0]-5)}" y="${f1(c[1]-3)}" width="10" height="6" fill="#efe3c8" stroke="#6b4a2a" stroke-width=".6"/><path d="M${f1(c[0]-5)} ${f1(c[1]-3)}l5 -3l5 3" fill="#d9c8a4" stroke="#6b4a2a" stroke-width=".6"/>`}
-  hexPts(x,y,r0(),4,rn,30).forEach(([px,py])=>{o+=`<path d="${blob(px,py,3,2.4,6,rn,.4)}" fill="#7e8279" stroke="#4d4f48" stroke-width=".5"/>`});return o},
+ copper(x,y,rn){let o=`<rect x="${x-70}" y="${y-70}" width="140" height="140" fill="#b9582a"/>`+dabs(x,y,58,50,['#c86a34','#a64c20','#d07a42'],10,6,.5,rn);
+  const M=hexPts(x,y,r0()*1.05,7,rn,20).map(([px,py])=>[px,py,9+rn()*9,6+rn()*5,4+rn()*4]);hexPts(x,y,r0()*.7,1,rn,0).forEach(([px,py])=>M.push([px,py,15,10,6]));
+  M.sort((a,b)=>a[1]-b[1]).forEach(([px,py,w,h,t])=>{const top=blob(px,py,w,h,9,rn,.22),base=blob(px+1,py+t,w*1.06,h*1.05,9,rn,.18);
+   o+=`<ellipse cx="${f1(px+3)}" cy="${f1(py+t+3)}" rx="${f1(w*1.1)}" ry="${f1(h*1.05)}" fill="#3a1608" opacity=".35"/><path d="${base}" fill="#8e3c16"/>`;
+   for(let k=1;k<4;k++)o+=`<path d="${blob(px+.5,py+t*k/4,w*1.02,h*1.02,9,rn,.15)}" fill="none" stroke="${k%2?'#b4572a':'#6f2c0f'}" stroke-width=".7" opacity=".65"/>`;
+   o+=`<path d="${top}" fill="#d9844a"/><path d="${blob(px-w*.15,py-h*.15,w*.7,h*.6,8,rn,.25)}" fill="#e69a5f" opacity=".8"/>`+dabs(px,py,w*.6,5,['#f0b07a','#c06a35'],4,1.2,.5,rn)+`<path d="${top}" fill="none" stroke="#f3b986" stroke-width=".9" opacity=".6"/>`});
+  hexPts(x,y,r0(),2,rn,30).forEach(([px,py])=>{for(let a=0;a<3;a++)for(let b=0;b<3-a;b++)o+=`<rect x="${f1(px-7+b*5+a*2.5)}" y="${f1(py-a*3)}" width="4.6" height="2.8" fill="#8a3a17" stroke="#5e2510" stroke-width=".5"/>`});
+  hexPts(x,y,r0(),5,rn,26).forEach(([px,py])=>{o+=`<path d="${blob(px,py,2.6,2,6,rn,.4)}" fill="#7e8279" stroke="#4d4f48" stroke-width=".5"/>`});return o},
  dunes(x,y,rn){let o=`<rect x="${x-70}" y="${y-70}" width="140" height="140" fill="#e4d29e"/>`;
   for(let k=-5;k<=5;k++){const yy=y+k*11+rn()*5,a=(rn()-.5)*10;o+=`<path d="M${f1(x-70)} ${f1(yy+a)}C${f1(x-35)} ${f1(yy-12+a)} ${f1(x-5)} ${f1(yy+8)} ${f1(x+25)} ${f1(yy-4)}S${f1(x+55)} ${f1(yy-10)} ${f1(x+75)} ${f1(yy)}V${f1(yy+9)}C${f1(x+40)} ${f1(yy+2)} ${f1(x)} ${f1(yy+14)} ${f1(x-70)} ${f1(yy+8+a)}Z" fill="${k%2?'#f0e3b8':'#d8c288'}" opacity=".8"/><path d="M${f1(x-70)} ${f1(yy+a)}C${f1(x-35)} ${f1(yy-12+a)} ${f1(x-5)} ${f1(yy+8)} ${f1(x+25)} ${f1(yy-4)}S${f1(x+55)} ${f1(yy-10)} ${f1(x+75)} ${f1(yy)}" fill="none" stroke="#f3e8c6" stroke-width="1.2" opacity=".7"/>`}
   o+=dabs(x,y,56,26,['#ecdeb2','#bfa468'],6,1.5,.45,rn,.1);
