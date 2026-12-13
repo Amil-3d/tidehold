@@ -1,4 +1,4 @@
-// Tidehold game server: serves the page and keeps game rooms in memory.
+// Riverhold game server: serves the page and keeps game rooms in memory.
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -101,4 +101,4 @@ setInterval(() => {
   for (const [c, r] of rooms) if (!r.watchers.size && Date.now() - r.t > 24 * 3600e3) rooms.delete(c);
 }, 30000);
 
-server.listen(PORT, () => console.log('Tidehold listening on ' + PORT));
+server.listen(PORT, () => console.log('Riverhold listening on ' + PORT));

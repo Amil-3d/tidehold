@@ -1,7 +1,7 @@
 {
   "name": "tidehold",
   "version": "1.0.0",
-  "description": "Tidehold: an original online island-trading board game",
+  "description": "Riverhold: an original online island-trading board game",
   "main": "server.js",
   "scripts": { "start": "node server.js" },
   "engines": { "node": ">=18" },
