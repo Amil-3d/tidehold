@@ -338,6 +338,14 @@ input{min-height:40px;border-radius:var(--r)}
 .reveal .cd.dev{width:136px;height:190px;position:relative}
 .reveal .cd.dev .flip{animation:rflip .8s .1s both}@keyframes rflip{from{transform:rotateY(180deg)}to{transform:rotateY(0)}}
 .logo{height:1.05em;width:auto;vertical-align:-.15em;margin-right:.3em}
+.nego{position:fixed;inset:0;z-index:40;display:grid;place-items:center}.nego[hidden]{display:none}.ngbg{position:absolute;inset:0;background:rgba(0,0,0,.55)}
+.ngdlg{position:relative;width:min(620px,94vw);max-height:90vh;overflow:auto;background:var(--chrome);color:var(--ink,#eef);border:1px solid var(--chrome-line);border-radius:var(--r,4px);box-shadow:var(--float);padding:16px 18px}
+.ngh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.ngh h3{margin:0;display:flex;align-items:center;gap:6px}
+.ngcols{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ncol h4{margin:0 0 6px;font:700 14px Alegreya Sans,sans-serif;text-transform:uppercase;letter-spacing:.04em;opacity:.8}
+.nrow{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:4px 6px;border-radius:4px;border:1px solid transparent}.nrow.on{border-color:#c8a45c;background:rgba(200,164,92,.1)}
+.ncard{width:34px;height:46px;border-radius:4px;display:grid;place-items:center;border:2px solid #f3ead2}.nnm{display:flex;flex-direction:column;font-weight:700}.nnm small{font-weight:500;opacity:.7}
+.toast.gain{top:64px;bottom:auto}
+@media(max-width:560px){.ngcols{grid-template-columns:1fr}}
 </style></head><body>
 <header class="top" id="topbar"><h1><svg class="logo" viewBox="120 70 270 372" aria-hidden="true"><polygon points="217,80 225,125 225,395 217,432 209,395 209,125" fill="#c8a45c"/><polygon points="137,160 209,152 209,168" fill="#c8a45c"/><polyline points="209,160 307,160 154,270 371,386" fill="none" stroke="#c8a45c" stroke-width="15" stroke-linejoin="miter" stroke-miterlimit="6"/></svg>Riverhold</h1><div class="tord" id="tord" aria-label="Turn order"></div><div class="tres" id="tres" aria-label="Your resources"></div><nav class="ttabs" aria-label="Panels"><button type="button" data-tab="log" aria-pressed="false">Log</button><button type="button" data-tab="rules">Rules</button><button type="button" id="thm" title="Switch between dark and light">Light mode</button><button type="button" data-act="menu">Menu</button><button type="button" class="lvb" id="lvb" data-act="leave" hidden>Leave game</button></nav></header><div class="logp" id="logp" hidden role="region" aria-label="Game log"></div>
 <main class="app">
@@ -383,7 +391,7 @@ input{min-height:40px;border-radius:var(--r)}
 <div data-x="friendly"><h3>Friendly robber</h3><p>The robber can't steal from anyone with 2 points or fewer, which keeps new players in the game.</p></div>
 <div data-x="target"><h3>Points to win</h3><p id="rtgt">Play a short game to 8 or a long one to 12 or 14.</p></div>
 </div></section>
-<div class="screen" id="screen"><div class="dlg" id="dlg"><h2>Riverhold</h2><p class="mut">Connecting…</p></div></div>
+<div class="nego" id="nego" hidden></div><div class="screen" id="screen"><div class="dlg" id="dlg"><h2>Riverhold</h2><p class="mut">Connecting…</p></div></div>
 <script>
 {
 const RES=['cedar','copper','honey','kelp','salt'];
@@ -678,6 +686,7 @@ function goal(s,p){const opts=[];
  if(s.opts.raiders&&p.left.guard>0&&(s.raid||0)>=3)opts.push(['guard',-.2]);
  if(s.deck.length)opts.push(['charter',.4]);
  let b=null,bd=99;opts.forEach(([k,adj])=>{const d=RES.reduce((a,r)=>a+Math.max(0,(COST[k][r]||0)-p.hand[r]),0)+adj;if(d<bd){bd=d;b=k}});return b}
+function suggestDiscard(s,p,k){const h={...p.hand},c=COST[goal(s,p)]||{},sel={};for(let i=0;i<k;i++){const r=bestOf(RES.filter(r=>h[r]>0),r=>h[r]-(c[r]||0)*1.5);if(!r)break;h[r]--;sel[r]=(sel[r]||0)+1}return sel}
 function aiDiscard(s,p,k){const c=COST[goal(s,p)]||{};for(let i=0;i<k;i++){const r=bestOf(RES.filter(r=>p.hand[r]>0),r=>p.hand[r]-(c[r]||0)*1.5);p.hand[r]--}}
 function aiAccepts(s,o,oGives,oGets,from){if(RES.some(r=>o.hand[r]<(oGives[r]||0)))return false;if(vp(s,from,true)>=WIN(s)-2)return false;
  const c=COST[goal(s,o)]||{};let val=0;RES.forEach(r=>{const need=(c[r]||0)-o.hand[r];val+=(oGets[r]||0)*(need>0?1.6:o.hand[r]-(c[r]||0)>=2?.6:1);val-=(oGives[r]||0)*((c[r]&&o.hand[r]-(oGives[r]||0)<c[r])?1.8:.8)});return val>.3}
@@ -741,6 +750,9 @@ if(!myId){myId='u'+Math.random().toString(36).slice(2,12);try{localStorage.setIt
 let S=null,MODE=null,CODE=null,busy=false,lastChange=Date.now(),lastAi=0,canWrite=true;
 const ui={boat:null,mode:null,bank:{g:null,w:null},tr:{give:{},get:{},to:null},dsel:{},pick:null,screen:'home',localCfg:null};
 let nick='';try{nick=localStorage.getItem('tidehold-nick')||''}catch(e){}
+function gainToast(o,n){let vi=-1;if(MODE=='online')vi=mySeat();else{const h=n.players.filter(isHuman);if(h.length==1)vi=h[0].i;else if(isHuman(n.players[n.cur]))vi=n.cur}const a=o.players[vi],b=n.players[vi];if(!a||!b)return;
+ const parts=RES.filter(r=>b.hand[r]>a.hand[r]).map(r=>`${b.hand[r]-a.hand[r]} ${RN[r]}`);const g=(b.gold||0)-(a.gold||0);if(g>0)parts.push(`${g} gold`);const t=n.dice[0]+n.dice[1];if(!parts.length&&t!=7&&n.cur!==vi)return;
+ setTimeout(()=>{const d=document.createElement('div');d.className='toast gain';d.textContent=t==7?'A 7 was rolled.':parts.length?`You got ${parts.join(', ')}`:`Rolled ${t}: nothing for you this time.`;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)},1700)}
 function toast(m){const d=document.createElement('div');d.className='toast';d.textContent=m;document.body.appendChild(d);setTimeout(()=>d.remove(),3200)}
 const pend=new Map();let seq=0,roomList=[],wantRooms=false;
 function send(o){if(ws&&ws.readyState==1){ws.send(JSON.stringify(o));return true}return false}
@@ -830,7 +842,7 @@ function showDice(d,prod,sum){const el=$('fx');clearTimeout(fxTimer);sfx('dice')
   if(prod){flashT=new Set(prod.tiles);gains={};prod.gains.forEach((g,i)=>{if(g!='nothing')gains[i]=g});setTimeout(()=>{flashT=new Set();gains={};if(S)render()},3000)}if(S)render()},reduce?50:650);
  }
 
-function spreadUpd(){const el=$('spread');if(!el)return;const on=S&&S.phase=='play'&&S.step=='steal'&&myTurn()&&canWrite&&ui.sv!=null&&S.victims&&S.victims.includes(ui.sv);if(!on){el.hidden=true;el.innerHTML='';return}
+function spreadUpd(){const el=$('spread');if(!el)return;if(S&&S.step=='steal'&&S.victims&&ui.sv==null&&S.victims.length==1&&cnt(S.players[S.victims[0]])>0)ui.sv=S.victims[0];const on=S&&S.phase=='play'&&S.step=='steal'&&myTurn()&&canWrite&&ui.sv!=null&&S.victims&&S.victims.includes(ui.sv);if(!on){el.hidden=true;el.innerHTML='';return}
  const q=S.players[ui.sv],n=cnt(q),key=ui.sv+'|'+n;if(!el.hidden&&el.dataset.k==key)return;el.dataset.k=key;el.hidden=false;const st=n>1?Math.min(6,60/(n-1)):0;
  el.innerHTML=`<p><span class="dot" style="background:${q.color}"></span> ${esc(q.name)}'s hand. Pick one.</p><div class="sfan">${Array.from({length:n},(_,k)=>{const a=(k-(n-1)/2)*st;return `<button type="button" class="cback" data-act="steal" data-p="${q.i}" data-k="${k}" style="--a:${a.toFixed(1)}deg;--y:${(a*a*.08).toFixed(1)}px" aria-label="Card ${k+1} of ${n}"><span aria-hidden="true"></span></button>`}).join('')}</div>`}
 /* cards flying to whoever gains them */
@@ -860,7 +872,7 @@ function fx(o,n){if(!o||!n||o.layout!==n.layout||!o.vo||o.players.length!==n.pla
  popE=new Set(n.eo.map((x,i)=>i).filter(i=>n.eo[i]>=0&&o.eo[i]!==n.eo[i]));
  if(popV.size||popE.size){sfx('build');setTimeout(()=>{popV=new Set();popE=new Set()},800)}
  if(o.tiles&&n.tiles){const rv=n.tiles.map((t,i)=>i).filter(i=>o.tiles[i]&&((o.tiles[i].hid&&!n.tiles[i].hid)||(o.tiles[i].res=='lair'&&n.tiles[i].res=='goldf')));if(rv.length){rv.forEach(i=>flashT.add(i));sfx('trade');setTimeout(()=>{rv.forEach(i=>flashT.delete(i));if(S)render()},2600)}}
- if(n.rollId&&n.rollId!==o.rollId&&n.dice)showDice(n.dice,n.prod,n.dice[0]+n.dice[1]);
+ if(n.rollId&&n.rollId!==o.rollId&&n.dice){showDice(n.dice,n.prod,n.dice[0]+n.dice[1]);gainToast(o,n)}
  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)flyCards(o,n,n.rollId!==o.rollId?1500:120);
  if(n.lastPlay&&(!o.lastPlay||o.lastPlay.id!==n.lastPlay.id)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)setTimeout(()=>revealPlay(n.lastPlay),60);
  if(n.offer&&!o.offer)sfx('trade');
@@ -925,7 +937,7 @@ function localSetup(){const d=$('dlg');const c=ui.localCfg||(ui.localCfg={n:3,op
  d.querySelectorAll('[data-li]').forEach(inp=>inp.oninput=()=>c.seats[+inp.dataset.li].n=inp.value)}
 function over(){const d=$('dlg'),w=S.players[S.winner];
  d.innerHTML=`<h2>${esc(w.name)} wins!</h2><p class="mut">Final scores</p>${[...S.players].sort((a,b)=>vp(S,b)-vp(S,a)).map(p=>`<div class="seat"><span class="dot" style="background:${p.color}"></span><b>${esc(p.name)}</b><span class="code" style="font-size:24px;letter-spacing:0">${vp(S,p)}</span></div>`).join('')}
- <div class="btns">${MODE=='online'&&S.host==myId?'<button class="pri" data-a="rematch">Rematch in this room</button>':''}<button data-a="closeover">See the board</button><button data-a="home">Main menu</button></div>`}
+ <div class="btns">${MODE=='local'||S.host==myId?'<button class="pri" data-a="rematch">Rematch</button>':'<span class="mut">The host can start a rematch.</span>'}<button data-a="closeover">See the board</button><button data-a="home">Main menu</button></div>`}
 let overShown=-1;
 
 $('screen').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
@@ -944,7 +956,8 @@ $('screen').addEventListener('click',ev=>{const b=ev.target.closest('[data-a]');
   if(ui.screen=='local'){upd(ui.localCfg.opts);preview=newState(ui.localCfg.opts);draw();localSetup()}
   else commit(s=>{if(s.phase!='lobby'||s.host!==myId)return false;const o={...s.opts};upd(o);if(o.layout!=s.layout&&s.players.length>LAYOUT[o.layout].max){toast('Too many players for that board.');return false}
    if(o.layout!=s.layout){setGeo(o.layout);setLayout(s,o.layout);s.opts=o}else s.opts=o;return true})}
- else if(a=='rematch')commit(s=>{const n=newState(s.opts);n.host=s.host;s.players.forEach(p=>n.players.push(mkPlayer(n,p.name,p.uid,p.ai)));log(n,-1,'A rematch is set up.');Object.assign(s,n,{v:s.v});return true});
+ else if(a=='rematch'){const mk=s=>{const n=newState(s.opts);n.host=s.host;s.players.filter(p=>!p.out).forEach(p=>n.players.push(mkPlayer(n,p.name,p.uid,p.ai)));log(n,-1,'Rematch! Same players, same settings.');if(n.players.length>=2)A.start(n);return n};
+  if(MODE=='local'){S=mk(S);overShown=-1;showScreen(null);render()}else{showScreen(null);commit(s=>{const n=mk(s);Object.assign(s,n,{v:s.v});return true})}}
  else if(a=='closeover')showScreen(null);
  else if(a=='backgame')showScreen(null);
  else if(a=='copy'){const v=$('shl').value;(navigator.clipboard?navigator.clipboard.writeText(v):Promise.reject()).then(()=>toast('Link copied.'),()=>{$('shl').select();toast('Press Ctrl+C to copy.')})}
@@ -1249,7 +1262,7 @@ function panels(hTurn,hX,hDev,hTrade){const me=viewer(),tp=$('turnp'),rail=$('ra
  ['trade','build','prog','trk','chat'].forEach(k=>{$('tab-'+k).classList.toggle('on',ui.tab==k);const b=rail.querySelector(`[data-tabp=${k}]`);b.setAttribute('aria-pressed',String(ui.tab==k))});
  rail.querySelector('[data-tabp=build]').classList.toggle('hl',selRes().length>0&&ui.tab!='build');
  const un=Math.max(0,chatLog.length-chatSeen);if(ui.tab=='chat')chatSeen=chatLog.length;const ue=$('unr');ue.hidden=!un||ui.tab=='chat';ue.textContent=un>9?'9+':un;
- tb.hidden=!ui.tab;$('tabt').textContent=TABN[ui.tab]||'';bw.classList.toggle('tabopen',!!ui.tab)}
+ negoUpd();tb.hidden=!ui.tab;$('tabt').textContent=TABN[ui.tab]||'';bw.classList.toggle('tabopen',!!ui.tab)}
 /* drag a buildable onto the board */
 {let dk=null;document.addEventListener('dragstart',e=>{const li=e.target.closest&&e.target.closest('.bl li[draggable=true]');if(!li)return;dk=li.dataset.bk;e.dataTransfer.setData('text/plain',dk);e.dataTransfer.effectAllowed='copy';ui.mode=dk;ui.pop=null;ui.boat=null;$('bwrap').classList.add('dragging');draw()});
  document.addEventListener('dragend',()=>{if(!dk)return;$('bwrap').classList.remove('dragging');setTimeout(()=>{if(dk&&ui.mode==dk){ui.mode=null}dk=null;render()},0)});
@@ -1351,18 +1364,22 @@ function render(){rulesUpd();topBar();trayUpd();spreadUpd();{const bw=$('bwrap')
  }else if(MODE=='online')h+=`<div class="box"><p class="mut">You're watching this game.</p></div>`;
  {const lp=$('logp');if(lp){if(!lp.querySelector('.lpb'))lp.innerHTML=`<div class="lph" id="lph" title="Drag to move"><h3>Log <small id="lpr"></small></h3><button type="button" id="lpx">Close</button></div><div class="lpb" id="lpb"></div>`;$('lpr').textContent=MODE=='online'?'Room '+CODE:'';$('lpb').innerHTML=`${S.log.map(l=>`<p>${l.p>=0&&S.players[l.p]?nameHTML(S.players[l.p])+' ':''}${esc(l.m)}</p>`).join('')}`}}
  panels(hTurn0,hX,hDev,h)}
+function negoHTML(me){const c=ui.ctr,f=(S.offers||[]).find(o=>o.id===c.id);if(!f||!me)return '';const fr=S.players[f.from],n=x=>RES.reduce((a,r)=>a+(c[x][r]||0),0),can=RES.every(r=>me.hand[r]>=(f.get[r]||0))&&RES.every(r=>fr.hand[r]>=(f.give[r]||0)),myT=(me===P(S)||P(S).i===f.from)&&S.step=='main'&&!S.pair;
+ const col=(sd,who,mine)=>`<div class="ncol"><h4>${who}</h4>${RES.map(r=>`<div class="nrow${c[sd][r]?' on':''}"><span class="ncard" style="background:${RC[r]}"><svg viewBox="0 0 48 32" width="28" height="19"><use href="#m-${r}"/></svg></span><span class="nnm">${RN[r]}${mine?`<small>you have ${me.hand[r]}</small>`:''}</span><span class="stp"><button class="sm" data-act="c" data-sd="${sd}" data-r="${r}" data-d="-1" ${(c[sd][r]||0)>0?'':'disabled'} aria-label="less">−</button><b>${c[sd][r]||0}</b><button class="sm" data-act="c" data-sd="${sd}" data-r="${r}" data-d="1" ${!mine||(c.give[r]||0)<me.hand[r]?'':'disabled'} aria-label="more">+</button></span></div>`).join('')}</div>`;
+ return `<div class="ngbg" data-act="ctrx"></div><div class="ngdlg" role="dialog" aria-label="Negotiate a trade"><div class="ngh"><h3>Negotiate with <span class="dot" style="background:${fr.color}"></span> ${esc(fr.name)}</h3><button class="sm" data-act="ctrx">Close</button></div><p class="mut" style="margin:0 0 10px">They offered <b>${esc(fmt(f.give))}</b> for <b>${esc(fmt(f.get))}</b>. Change either side and send it back. ${esc(fr.name)} has ${cnt(fr)} cards.</p><div class="ngcols">${col('give','You give',true)}${col('get',esc(fr.name)+' gives',false)}</div><div class="btns" style="margin-top:12px"><button class="pri" data-act="ctrgo" ${n('give')&&n('get')&&!busy?'':'disabled'}>Send counter-offer</button><button data-act="oacc" data-o="${f.id}" ${can&&myT&&!busy?'':'disabled'}>Accept their offer</button><button data-act="ctrx">Cancel</button></div></div>`}
+function negoUpd(){const el=$('nego');if(!el)return;const me=S&&S.phase=='play'?viewer():null,h=ui.ctr&&ui.ctr.id!=null&&me?negoHTML(me):'';el.hidden=!h;if(el.innerHTML!==h)el.innerHTML=h;if(!h&&ui.ctr&&ui.ctr.id!=null)ui.ctr=null}
 function ctrHTML(me){const c=ui.ctr,n=x=>RES.reduce((a,r)=>a+(c[x][r]||0),0);return `<div class="ctr" style="margin-top:10px"><div class="trow mut"><span></span><span>You give</span><span>You get</span></div>${RES.map(r=>`<div class="trow"><span>${chip(r)}</span>${['give','get'].map(sd=>`<span class="stp"><button class="sm" data-act="c" data-sd="${sd}" data-r="${r}" data-d="-1" ${(c[sd][r]||0)>0?'':'disabled'} aria-label="less">−</button><b>${c[sd][r]||0}</b><button class="sm" data-act="c" data-sd="${sd}" data-r="${r}" data-d="1" ${sd=='get'||(c.give[r]||0)<me.hand[r]?'':'disabled'} aria-label="more">+</button></span>`).join('')}</div>`).join('')}<div class="btns" style="margin-top:8px"><button class="pri" data-act="ctrgo" ${n('give')&&n('get')&&!busy?'':'disabled'}>Send counter-offer</button><button data-act="ctrx">Back</button></div></div>`}
 function alerts(){let h='';if(S.phase!='play'||!canWrite)return h;const p=P(S);
  // discard
  const pend=Object.keys(S.discard||{}).map(Number);let dp=null;
  if(S.step=='discard'){if(MODE=='local')dp=pend.find(i=>isHuman(S.players[i]));else if(pend.includes(mySeat()))dp=mySeat()}
- if(dp!=null&&dp>=0){const q=S.players[dp],k=S.discard[dp],sel=ui.dsel,n=RES.reduce((a,r)=>a+(sel[r]||0),0);
-  h+=`<div class="alert"><h3>${esc(q.name)}: discard ${k}</h3><p class="mut" style="margin:0 0 6px">The robber came while you held ${cnt(q)} cards.${MODE=='local'?' Pass the device to this player.':''}</p>${RES.map(r=>`<div class="trow"><span>${chip(r,q.hand[r])}</span><span class="stp"><button class="sm" data-act="ds" data-r="${r}" data-d="-1" ${(sel[r]||0)>0?'':'disabled'} aria-label="less">−</button><b>${sel[r]||0}</b><button class="sm" data-act="ds" data-r="${r}" data-d="1" ${(sel[r]||0)<q.hand[r]&&n<k?'':'disabled'} aria-label="more">+</button></span><span></span></div>`).join('')}<div class="btns"><button class="pri" data-act="dgo" data-p="${dp}" ${n==k&&!busy?'':'disabled'}>Discard ${n} of ${k}</button>${viewer()===q?`<button data-act="dpick" data-p="${dp}" ${RES.reduce((a,r)=>a+((ui.sel||{})[r]||0),0)==k&&!busy?'':'disabled'} title="Pick ${k} cards in your hand at the bottom of the board">Discard picked cards</button>`:''}</div></div>`}
+ if(dp!=null&&dp>=0){const q=S.players[dp],k=S.discard[dp],dk=(S.rollId||0)+':'+(S.tn||0)+':'+dp;if(ui.dkey!==dk&&!RES.some(r=>ui.dsel&&ui.dsel[r])){ui.dkey=dk;ui.dsel=suggestDiscard(S,q,k)}const sel=ui.dsel,n=RES.reduce((a,r)=>a+(sel[r]||0),0);
+  h+=`<div class="alert"><h3>${esc(q.name)}: discard ${k}</h3><p class="mut" style="margin:0 0 6px">The robber came while you held ${cnt(q)} cards. We picked the cards you have most of and need least; change them or just confirm.${MODE=='local'?' Pass the device to this player.':''}</p>${RES.map(r=>`<div class="trow"><span>${chip(r,q.hand[r])}</span><span class="stp"><button class="sm" data-act="ds" data-r="${r}" data-d="-1" ${(sel[r]||0)>0?'':'disabled'} aria-label="less">−</button><b>${sel[r]||0}</b><button class="sm" data-act="ds" data-r="${r}" data-d="1" ${(sel[r]||0)<q.hand[r]&&n<k?'':'disabled'} aria-label="more">+</button></span><span></span></div>`).join('')}<div class="btns"><button class="pri" data-act="dgo" data-p="${dp}" ${n==k&&!busy?'':'disabled'}>Discard ${n} of ${k}</button><button data-act="dclr">Clear</button>${viewer()===q?`<button data-act="dpick" data-p="${dp}" ${RES.reduce((a,r)=>a+((ui.sel||{})[r]||0),0)==k&&!busy?'':'disabled'} title="Pick ${k} cards in your hand at the bottom of the board">Discard picked cards</button>`:''}</div></div>`}
  // trade response
  {const L=(S.offers||[]);if(L.length&&S.phase=='play'){const me=viewer(),n=S.players.length;
   h+=`<div class="alert"><h3>Trade offers <small class="mut" style="font:600 13px Alegreya Sans">${L.length} open</small></h3><div style="display:flex;flex-direction:column;gap:10px">${L.map(f=>{const fr=S.players[f.from],to=f.to===-1?null:S.players[f.to],left=Math.max(1,n-((S.tn||0)-f.born)),mineFrom=me&&me.i===f.from,forMe=me&&!mineFrom&&(f.to===-1||f.to===me.i),dec=forMe&&(f.dec||[]).includes(me.i),myT=me&&(me===P(S)||P(S).i===f.from)&&S.step=='main'&&!S.pair,can=forMe&&myT&&RES.every(r=>me.hand[r]>=(f.get[r]||0))&&RES.every(r=>fr.hand[r]>=(f.give[r]||0));
    return `<div style="border-top:1px solid var(--line);padding-top:8px"><div><span class="dot" style="background:${fr.color};width:10px;height:10px"></span> <b>${esc(fr.name)}</b> → ${to?`<b>${esc(to.name)}</b>`:'<b>everyone</b>'}${f.counter?' <span class="mut">(counter-offer)</span>':''}</div><div style="margin:2px 0 4px">gives <b>${esc(fmt(f.give))}</b> for <b>${esc(fmt(f.get))}</b></div><div class="mut" style="font-size:13px">Expires in ${left} turn${left==1?'':'s'}${(f.dec||[]).length?' · declined by '+f.dec.map(k=>esc(S.players[k].name)).join(', '):''}</div>
-   <div class="btns" style="margin-top:6px">${forMe?`<button class="sm pri" data-act="oacc" data-o="${f.id}" ${can&&!busy?'':'disabled'} title="${myT?'':'You can accept on your turn or theirs'}">Accept${myT?'':' (your turn or theirs)'}</button><button class="sm" data-act="octr" data-o="${f.id}" ${busy?'disabled':''}>Counter</button>${dec?'':`<button class="sm" data-act="odec" data-o="${f.id}" ${busy?'disabled':''}>Decline</button>`}`:''}${mineFrom?`<button class="sm" data-act="owd" data-o="${f.id}" ${busy?'disabled':''}>Withdraw</button>`:''}</div>${ui.ctr&&ui.ctr.id===f.id?ctrHTML(me):''}</div>`}).join('')}</div></div>`}}
+   <div class="btns" style="margin-top:6px">${forMe?`<button class="sm pri" data-act="oacc" data-o="${f.id}" ${can&&!busy?'':'disabled'} title="${myT?'':'You can accept on your turn or theirs'}">Accept${myT?'':' (your turn or theirs)'}</button><button class="sm" data-act="octr" data-o="${f.id}" ${busy?'disabled':''}>Negotiate</button>${dec?'':`<button class="sm" data-act="odec" data-o="${f.id}" ${busy?'disabled':''}>Decline</button>`}`:''}${mineFrom?`<button class="sm" data-act="owd" data-o="${f.id}" ${busy?'disabled':''}>Withdraw</button>`:''}</div></div>`}).join('')}</div></div>`}}
  if(!myTurn())return h;
  if(S.step=='steal'){if(ui.sv!=null&&!S.victims.includes(ui.sv))ui.sv=null;if(ui.sv==null&&S.victims.length==1&&cnt(S.players[S.victims[0]])>0)ui.sv=S.victims[0];h+=ui.sv!=null?`<div class="alert"><h3>Pick a card from ${esc(S.players[ui.sv].name)}</h3><p class="mut" style="margin:0">Their cards are spread face down on the board. Click one to take it.</p>${S.victims.length>1?'<div class="btns" style="margin-top:8px"><button class="sm" data-act="sback">Pick someone else</button></div>':''}</div>`:`<div class="alert"><h3>Who do you rob?</h3><p class="mut" style="margin:0 0 6px">Click a player here or one of their glowing buildings by the robber.</p><div class="btns">${S.victims.map(i=>`<button data-act="steal" data-p="${i}"><span class="dot" style="background:${S.players[i].color};width:10px;height:10px"></span> ${esc(S.players[i].name)} (${cnt(S.players[i])} cards${cnt(S.players[i])?'':', takes gold'})</button>`).join('')}</div></div>`}
  if(ui.pick){const k=ui.pick.kind,n=k=='bounty'?2:1;h+=`<div class="alert"><h3>${k=='bounty'?'Harvest: pick 2 resources':'Monopoly: name a resource'}</h3><p class="mut" style="margin:0 0 6px">${ui.pick.sel.map(r=>RN[r]).join(' + ')||'Nothing picked yet'}</p><div class="chips">${RES.map(r=>`<button class="chip" data-act="pk" data-r="${r}"><i style="background:${RC[r]}"></i>${RN[r]}</button>`).join('')}</div><div class="btns" style="margin-top:8px"><button data-act="pkx">Cancel</button></div></div>`}
@@ -1414,9 +1431,10 @@ function onAct(ev){const b=ev.target.closest('[data-act]');if(!b||b.disabled||b.
  case 'sback':ui.sv=null;render();break;
  case 'ds':ui.dsel[r]=Math.max(0,(ui.dsel[r]||0)+ +b.dataset.d);render();break;
  case 'dpick':{const sel={};RES.forEach(r=>{if((ui.sel||{})[r])sel[r]=ui.sel[r]});ui.sel={};ui.dsel={};commit('discard',+b.dataset.p,sel);break}
+ case 'dclr':ui.dsel={};render();break;
  case 'dgo':{const sel={...ui.dsel};ui.dsel={};commit('discard',+b.dataset.p,sel);break}
  }}
-$('turnp').addEventListener('click',onAct);$('spread').addEventListener('click',onAct);$('tabp').addEventListener('click',onAct);$('dtray').addEventListener('click',e=>{if($('dtray').classList.contains('can'))onAct(e)});$('topbar').addEventListener('click',e=>{if(e.target.closest('[data-act]'))onAct(e)});$('pop').addEventListener('click',onAct);$('mcost').addEventListener('click',onAct);
+$('turnp').addEventListener('click',onAct);$('spread').addEventListener('click',onAct);$('nego').addEventListener('click',onAct);$('tabp').addEventListener('click',onAct);$('dtray').addEventListener('click',e=>{if($('dtray').classList.contains('can'))onAct(e)});$('topbar').addEventListener('click',e=>{if(e.target.closest('[data-act]'))onAct(e)});$('pop').addEventListener('click',onAct);$('mcost').addEventListener('click',onAct);
 window.addEventListener('keydown',e=>{if(e.key=='Escape'&&ui.mode){ui.mode=null;render()}});
 draw();init();
 }
